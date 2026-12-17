@@ -1,0 +1,467 @@
+"use strict";
+
+const siteFooter = document.querySelector(".site-footer");
+if (siteFooter && "ResizeObserver" in window) {
+  const footerObserver = new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--footer-height", `${siteFooter.getBoundingClientRect().height}px`);
+  });
+  footerObserver.observe(siteFooter, { box: "border-box" });
+}
+
+function provideImageFallback(image, stage) {
+  const markMissing = () => stage.classList.add("image-missing");
+  image.addEventListener("error", markMissing);
+  if (image.complete && !image.naturalWidth) markMissing();
+}
+
+const demo = document.querySelector("#demo-stage");
+const demoScene = document.querySelector("#demo-scene");
+const demoDescription = document.querySelector("#demo-description");
+const demoButtons = [...document.querySelectorAll(".step-button")];
+const steps = [
+  { name: "The spill", description: "A splash of coffee lands on the counter." },
+  { name: "The wipe", description: "A tissue is pressed against the coffee." },
+  { name: "The result", description: "The tissue is lifted away, leaving the counter clean." },
+];
+
+provideImageFallback(document.querySelector("#coffee-image"), demo);
+
+function showDemoStep(index) {
+  const step = steps[index];
+  demo.dataset.step = String(index);
+  demoScene.textContent = step.name;
+  demoDescription.textContent = step.description;
+  demoButtons.forEach((button, position) => {
+    button.setAttribute("aria-pressed", String(position === index));
+  });
+}
+
+demoButtons.forEach((button, index) => {
+  button.addEventListener("click", () => showDemoStep(index));
+});
+
+const factoryTour = document.querySelector("#factory-tour");
+const factoryTabs = [...factoryTour.querySelectorAll('[role="tab"]')];
+const factoryPanels = factoryTabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+const factoryMeter = factoryTour.querySelectorAll(".factory-meter i");
+const factoryPosition = document.querySelector("#factory-position");
+const factoryBack = document.querySelector("#factory-back");
+const factoryNext = document.querySelector("#factory-next");
+const factoryLastStage = factoryTabs.length - 1;
+let factoryStage = 0;
+
+function showFactoryStage(index, moveFocus = false) {
+  factoryStage = index;
+  factoryTabs.forEach((tab, position) => {
+    const selected = position === index;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    factoryPanels[position].hidden = !selected;
+    factoryMeter[position].classList.toggle("is-reached", position <= index);
+  });
+  factoryPosition.textContent = `Step ${index + 1} of ${factoryTabs.length}`;
+  factoryBack.disabled = index === 0;
+  factoryNext.textContent = index === factoryLastStage ? "Restart tour" : "Next step";
+
+  if (moveFocus) factoryTabs[index].focus();
+}
+
+factoryTabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => showFactoryStage(index));
+  tab.addEventListener("keydown", (event) => {
+    let next;
+    switch (event.key) {
+      case "ArrowLeft":
+        next = index === 0 ? factoryLastStage : index - 1;
+        break;
+      case "ArrowRight":
+        next = index === factoryLastStage ? 0 : index + 1;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = factoryLastStage;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    showFactoryStage(next, true);
+  });
+});
+
+factoryBack.addEventListener("click", () => {
+  showFactoryStage(factoryStage - 1);
+  if (factoryBack.disabled) factoryNext.focus();
+});
+factoryNext.addEventListener("click", () => {
+  showFactoryStage(factoryStage === factoryLastStage ? 0 : factoryStage + 1);
+});
+
+let factorySwipe = null;
+for (const photo of factoryTour.querySelectorAll(".factory-photo")) {
+  photo.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.pointerType === "mouse") return;
+    factorySwipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    photo.setPointerCapture(event.pointerId);
+  });
+  photo.addEventListener("pointerup", (event) => {
+    if (event.pointerId !== factorySwipe?.id) return;
+    const dx = event.clientX - factorySwipe.x;
+    const dy = event.clientY - factorySwipe.y;
+    factorySwipe = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    const next = factoryStage + (dx < 0 ? 1 : -1);
+    if (next >= 0 && next <= factoryLastStage) showFactoryStage(next);
+  });
+  photo.addEventListener("lostpointercapture", (event) => {
+    if (event.pointerId === factorySwipe?.id) factorySwipe = null;
+  });
+}
+
+showFactoryStage(factoryStage);
+
+const quote = new Map();
+const dialog = document.querySelector("#quote-dialog");
+const form = document.querySelector("#quote-form");
+const quoteItems = document.querySelector("#quote-items");
+const emptyQuote = document.querySelector("#empty-quote");
+const quoteStatus = document.querySelector("#quote-status");
+const quoteProduct = document.querySelector("#quote-product");
+const products = new Map([...quoteProduct.options]
+  .filter((option) => option.value)
+  .map((option) => [option.value, { name: option.textContent, unit: option.dataset.unit }]));
+const pluralUnits = { pack: "packs", cover: "covers", box: "boxes", roll: "rolls" };
+const businessType = document.querySelector("#business-type");
+const review = document.querySelector("#quote-review");
+const supply = document.querySelector("#supply");
+const heading = document.querySelector("#quote-title");
+const closeQuote = document.querySelector("#close-quote");
+const whatsappLink = document.querySelector("#whatsapp-link");
+const whatsappDestination = new URL(whatsappLink.href);
+const emailLink = document.querySelector("#email-link");
+const emailDestination = emailLink.getAttribute("href");
+const quoteCounters = document.querySelectorAll(".quote-count");
+const enquiryEndpoint = form.dataset.enquiryApi;
+const quoteContact = document.querySelector("#quote-contact");
+const quotePhone = form.elements.phone;
+const submitEnquiry = document.querySelector("#submit-enquiry");
+const emailEnquiry = document.querySelector("#email-enquiry");
+const previewEnquiry = document.querySelector("#preview-enquiry");
+const sendReviewedEnquiry = document.querySelector("#send-reviewed-enquiry");
+const editEnquiry = document.querySelector("#edit-enquiry");
+const reviewHelp = document.querySelector("#quote-review-help");
+const feedback = document.querySelector("#enquiry-feedback");
+const receipt = document.querySelector("#quote-receipt");
+let directSendAvailable = false;
+let sendingEnquiry = false;
+let reviewedEnquiry;
+const quoteSources = new Map([
+  ["ig", "Instagram"],
+  ["instagram", "Instagram"],
+  ["fb", "Facebook"],
+  ["facebook", "Facebook"],
+]);
+const campaignSource = new URLSearchParams(window.location.search).get("utm_source")?.trim().toLowerCase();
+const quoteSource = quoteSources.get(campaignSource) ?? "Website";
+let quoteReference;
+
+if (enquiryEndpoint && ["http:", "https:"].includes(window.location.protocol)) {
+  fetch(enquiryEndpoint, { cache: "no-store" })
+    .then((response) => response.ok ? response.json() : null)
+    .then((configuration) => {
+      if (configuration?.available !== true) return;
+      directSendAvailable = true;
+      quoteContact.hidden = false;
+      quotePhone.disabled = false;
+      quotePhone.required = true;
+      document.querySelector("#submit-enquiry-label").textContent = "Send on WhatsApp";
+    })
+    .catch(() => {});
+}
+
+const filterButtons = document.querySelectorAll(".catalogue-filters button");
+const productCards = document.querySelectorAll("#product-recommendations .product");
+const finderStatus = document.querySelector("#finder-status");
+
+for (const button of filterButtons) {
+  button.addEventListener("click", () => {
+    const category = button.dataset.category;
+    filterButtons.forEach((choice) => choice.setAttribute("aria-pressed", String(choice === button)));
+
+    let visibleCount = 0;
+    for (const card of productCards) {
+      card.hidden = category !== "all" && card.dataset.category !== category;
+      if (!card.hidden) visibleCount++;
+    }
+    finderStatus.textContent = `${visibleCount} ${visibleCount === 1 ? "product" : "products"} shown.`;
+  });
+}
+
+function renderQuote() {
+  quoteCounters.forEach((counter) => {
+    counter.textContent = quote.size;
+    counter.hidden = quote.size === 0;
+  });
+  emptyQuote.hidden = quote.size > 0;
+  quoteItems.replaceChildren();
+
+  for (const [key, quantity] of quote) {
+    const item = document.createElement("li");
+    item.className = "quote-item";
+
+    const name = document.createElement("span");
+    const product = products.get(key);
+    name.textContent = product.name;
+
+    const amount = document.createElement("input");
+    amount.type = "number";
+    amount.inputMode = "numeric";
+    amount.min = "1";
+    amount.max = "99999";
+    amount.required = true;
+    amount.value = quantity;
+    amount.setAttribute("aria-label", `${product.name}, quantity in ${pluralUnits[product.unit]}`);
+    const quantityField = document.createElement("label");
+    quantityField.className = "quote-quantity";
+    const unit = document.createElement("span");
+    unit.textContent = pluralUnits[product.unit];
+    quantityField.append(amount, unit);
+    amount.addEventListener("input", () => {
+      if (amount.validity.valid) quote.set(key, amount.valueAsNumber);
+    });
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", `Remove ${product.name}`);
+    remove.addEventListener("click", () => {
+      quote.delete(key);
+      renderQuote();
+      quoteProduct.focus();
+      quoteStatus.textContent = `${product.name} removed from your enquiry.`;
+    });
+
+    item.append(name, quantityField, remove);
+    quoteItems.append(item);
+  }
+}
+
+function addProduct(key) {
+  if (!products.has(key)) return;
+  if (!quote.has(key)) quote.set(key, 1);
+  renderQuote();
+  quoteStatus.textContent = `${products.get(key).name} added to your enquiry.`;
+}
+
+function showQuoteForm() {
+  heading.textContent = supply.value === "Sample request" ? "Request a sample" : "Build your quote";
+  form.hidden = false;
+  review.hidden = true;
+  feedback.hidden = true;
+  receipt.hidden = true;
+}
+
+function openQuote(type) {
+  if (type) supply.value = type;
+  showQuoteForm();
+  if (!dialog.open) dialog.showModal();
+  closeQuote.focus();
+}
+
+document.querySelectorAll(".js-quote").forEach((button) => {
+  button.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (supply.value === "Sample request") supply.value = "Bulk quote";
+    openQuote();
+  });
+});
+
+document.querySelectorAll(".js-add").forEach((button) => {
+  button.addEventListener("click", () => {
+    const pullSelector = document.getElementById(button.dataset.productSelect);
+    addProduct(pullSelector?.value ?? button.dataset.product);
+    openQuote("Bulk quote");
+  });
+});
+
+document.querySelectorAll(".js-sample").forEach((button) => {
+  button.addEventListener("click", () => {
+    addProduct("soft-facial-27x27-100");
+    openQuote("Sample request");
+  });
+});
+
+quoteProduct.addEventListener("change", () => {
+  addProduct(quoteProduct.value);
+  quoteProduct.value = "";
+});
+supply.addEventListener("change", showQuoteForm);
+closeQuote.addEventListener("click", () => dialog.close());
+
+let pressedBackdrop = false;
+dialog.addEventListener("pointerdown", (event) => { pressedBackdrop = event.target === dialog; });
+dialog.addEventListener("click", (event) => {
+  if (pressedBackdrop && event.target === dialog && !sendingEnquiry) dialog.close();
+  pressedBackdrop = false;
+});
+dialog.addEventListener("cancel", (event) => {
+  if (sendingEnquiry) event.preventDefault();
+});
+
+for (const input of [form.elements.business, form.elements.location, quotePhone]) {
+  input.addEventListener("input", () => input.setCustomValidity(""));
+}
+
+function setEnquiryPending(pending) {
+  sendingEnquiry = pending;
+  for (const control of [submitEnquiry, emailEnquiry, previewEnquiry, sendReviewedEnquiry, editEnquiry, closeQuote]) {
+    control.disabled = pending;
+  }
+}
+
+async function sendEnquiry(enquiry) {
+  if (sendingEnquiry) return;
+  setEnquiryPending(true);
+  feedback.hidden = false;
+  feedback.textContent = "Submitting your enquiry…";
+
+  try {
+    const response = await fetch(enquiryEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(enquiry),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json();
+    if (!response.ok || result.status !== "accepted") {
+      if (result.status === "not_sent") quoteReference = undefined;
+      throw new Error("Enquiry not confirmed");
+    }
+
+    quoteReference = undefined;
+    form.hidden = true;
+    review.hidden = true;
+    feedback.hidden = true;
+    receipt.hidden = false;
+    document.querySelector("#receipt-reference").textContent = `Reference: ${enquiry.reference}`;
+    document.querySelector("#receipt-title").focus();
+  } catch {
+    showQuoteReview(enquiry, false);
+    feedback.hidden = false;
+    feedback.textContent = "We couldn’t confirm your enquiry. You can send it from your WhatsApp chat or by email.";
+  } finally {
+    setEnquiryPending(false);
+  }
+}
+
+function showQuoteReview(enquiry, canSendDirect = directSendAvailable) {
+  reviewedEnquiry = enquiry;
+  form.hidden = true;
+  review.hidden = false;
+  sendReviewedEnquiry.hidden = !canSendDirect;
+  whatsappLink.hidden = canSendDirect;
+  reviewHelp.textContent = canSendDirect
+    ? "Send this enquiry on WhatsApp or open an email draft."
+    : "Open WhatsApp or an email draft with these details.";
+  document.querySelector("#review-title").focus();
+}
+
+sendReviewedEnquiry.addEventListener("click", () => sendEnquiry(reviewedEnquiry));
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (sendingEnquiry) return;
+  const byEmail = event.submitter === emailEnquiry;
+  const previewOnly = event.submitter === previewEnquiry;
+  const needsWhatsAppNumber = directSendAvailable && !byEmail && !previewOnly;
+  const details = new FormData(form);
+  const business = details.get("business").trim();
+  const location = details.get("location").trim();
+  const neededBy = details.get("neededBy");
+  const notes = details.get("notes").trim();
+  const digits = quotePhone.value.trim().replace(/[\s().-]/g, "");
+  const validPhone = /^\+?[1-9][0-9]{9,14}$/.test(digits);
+  const phone = /^\d{10}$/.test(digits) ? `+91${digits}` : `+${digits.replace(/^\+/, "")}`;
+
+  if (!business) form.elements.business.setCustomValidity("Enter your business name.");
+  if (!location) form.elements.location.setCustomValidity("Enter a delivery city or PIN code.");
+  if (needsWhatsAppNumber && !validPhone) {
+    quotePhone.setCustomValidity("Enter a WhatsApp number, including the country code for numbers outside India.");
+  }
+  const phoneWasDisabled = quotePhone.disabled;
+  quotePhone.disabled = phoneWasDisabled || !needsWhatsAppNumber;
+  const validEnquiry = form.reportValidity();
+  quotePhone.disabled = phoneWasDisabled;
+  if (!validEnquiry) return;
+
+  if (!quoteReference) {
+    const code = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(7, "0");
+    quoteReference = `SW-${code}`;
+  }
+
+  const text = [
+    "Hi Silken Wipes, I would like to make an enquiry.",
+    "",
+    `Website reference: ${quoteReference}`,
+    `Source: ${quoteSource}`,
+    `Enquiry type: ${supply.value}`,
+    `Business: ${business}`,
+    `Delivery city or PIN code: ${location}`,
+  ];
+
+  if (businessType.value) text.push(`Business type: ${businessType.selectedOptions[0].textContent}`);
+  if (quote.size) {
+    text.push("", "Products:");
+    for (const [key, quantity] of quote) {
+      const product = products.get(key);
+      text.push(`• ${product.name} — ${quantity} ${quantity === 1 ? product.unit : pluralUnits[product.unit]}`);
+    }
+  }
+  if (neededBy) text.push(`Needed by: ${neededBy}`);
+  if (notes) text.push(`Notes: ${notes}`);
+  if (!quote.size && !notes) text.push("Please help me choose products for my business.");
+
+  const subject = encodeURIComponent(`Silken Wipes enquiry ${quoteReference}`);
+  const emailBody = encodeURIComponent(text.join("\n").replace(/\r?\n/g, "\r\n"));
+  emailLink.href = `${emailDestination}?subject=${subject}&body=${emailBody}`;
+
+  if (directSendAvailable && validPhone && !byEmail) text.push(`Reply on WhatsApp: ${phone}`);
+  const message = text.join("\n");
+  document.querySelector("#message-preview").textContent = message;
+  const draftUrl = new URL(whatsappDestination);
+  draftUrl.searchParams.set("text", message);
+  whatsappLink.href = draftUrl;
+  const enquiry = {
+    reference: quoteReference,
+    source: quoteSource,
+    type: supply.value,
+    business,
+    location,
+    businessType: businessType.value,
+    phone,
+    products: [...quote],
+    neededBy,
+    notes,
+  };
+
+  if (byEmail) {
+    showQuoteReview(enquiry, false);
+    reviewHelp.textContent = `Send the draft from your email app to ${emailDestination.slice("mailto:".length)}.`;
+    emailLink.click();
+  } else if (previewOnly) {
+    showQuoteReview(enquiry, directSendAvailable && validPhone);
+  } else if (directSendAvailable) {
+    sendEnquiry(enquiry);
+  } else {
+    showQuoteReview(enquiry);
+    whatsappLink.click();
+  }
+});
+
+editEnquiry.addEventListener("click", () => {
+  showQuoteForm();
+  quoteProduct.focus();
+});
