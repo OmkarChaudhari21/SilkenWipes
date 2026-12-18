@@ -27,7 +27,7 @@
         <a href="#factory">Factory walkthrough</a>
         <a href="#products">Catalogue</a>
       </nav>
-      <a class="button button-small button-solid js-quote" href="https://wa.me/" aria-haspopup="dialog">Get a quote <span class="quote-count" hidden>0</span></a>
+      <a class="button button-small button-solid js-quote" href="https://wa.me/" aria-haspopup="dialog"><span>View quote</span> <span class="quote-count" aria-hidden="true">0</span></a>
     </div>
   </header>
 
@@ -271,6 +271,9 @@
             <button class="button button-solid js-add" type="button" data-product="kitchen-roll" aria-label="Add Kitchen Roll, 250 g · 23 GSM, 125 pulls per roll to quote">Add to quote</button>
           </article>
         </div>
+        <div class="catalogue-actions">
+          <a class="button button-solid js-quote" href="https://wa.me/" aria-haspopup="dialog"><span>View quote</span> <span class="quote-count" aria-hidden="true">0</span></a>
+        </div>
         <p id="quote-status" class="sr-only" role="status"></p>
       </div>
     </section>
@@ -282,7 +285,7 @@
           <p>Tell us what you need on WhatsApp or by email. We’ll confirm pack sizes, pricing, availability and delivery before you place an order.</p>
         </div>
         <div class="order-actions">
-          <a class="button button-solid js-quote" href="https://wa.me/" aria-haspopup="dialog">Get a quote <span class="quote-count" hidden>0</span></a>
+          <a class="button button-solid js-quote" href="https://wa.me/" aria-haspopup="dialog">Get a quote</a>
           <a class="text-link social-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer"><img class="social-mark social-mark-whatsapp" src="assets/whatsapp-mark.png" width="20" height="20" alt="">Chat on WhatsApp</a>
         </div>
       </div>
@@ -306,20 +309,14 @@
   <dialog class="quote-drawer" id="quote-dialog" aria-labelledby="quote-title">
     <div class="drawer-panel">
       <div class="drawer-header">
-        <h2 id="quote-title">Build your quote</h2>
+        <h2 id="quote-title">Your quote</h2>
         <button class="close-button" type="button" id="close-quote" aria-label="Close enquiry">&times;</button>
       </div>
       <form id="quote-form">
-        <label for="business">Business name <span aria-hidden="true">*</span></label>
-        <input id="business" name="business" autocomplete="organization" maxlength="90" required>
-        <label for="location">Delivery city or PIN code <span aria-hidden="true">*</span></label>
-        <input id="location" name="location" autocomplete="address-level2" maxlength="85" required>
-        <div class="quote-contact" id="quote-contact" hidden>
-          <label for="quote-phone">WhatsApp number <span class="field-help">(for WhatsApp enquiries)</span></label>
-          <input id="quote-phone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210" aria-describedby="quote-phone-help" disabled>
-          <p class="field-help" id="quote-phone-help">Silken Wipes will use this number to reply to your enquiry.</p>
-        </div>
         <div class="drawer-products">
+          <h3 id="selected-products-heading">Selected products</h3>
+          <p class="field-help" id="empty-quote">Add a product or tell us what you need below.</p>
+          <ul class="quote-items" id="quote-items" aria-labelledby="selected-products-heading"></ul>
           <label for="quote-product">Add a product</label>
           <select id="quote-product">
             <option value="">Choose a product</option>
@@ -338,8 +335,15 @@
             <option value="pop-up-40" data-unit="box">Pop-Up Tissue · 20 × 10 cm · 17 GSM · 60 packets per box · 40 pulls each</option>
             <option value="kitchen-roll" data-unit="roll">Kitchen Roll · 250 g · 23 GSM · 125 pulls per roll</option>
           </select>
-          <p class="field-help" id="empty-quote">Optional. We can help you choose.</p>
-          <ul class="quote-items" id="quote-items" aria-label="Selected products"></ul>
+        </div>
+        <label for="business">Business name <span aria-hidden="true">*</span></label>
+        <input id="business" name="business" autocomplete="organization" maxlength="90" required>
+        <label for="location">Delivery city or PIN code <span aria-hidden="true">*</span></label>
+        <input id="location" name="location" autocomplete="address-level2" maxlength="85" required>
+        <div class="quote-contact" id="quote-contact" hidden>
+          <label for="quote-phone">WhatsApp number <span class="field-help">(for WhatsApp enquiries)</span></label>
+          <input id="quote-phone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210" aria-describedby="quote-phone-help" disabled>
+          <p class="field-help" id="quote-phone-help">Silken Wipes will use this number to reply to your enquiry.</p>
         </div>
         <details class="quote-details">
           <summary>More details <span class="optional">Optional</span></summary>

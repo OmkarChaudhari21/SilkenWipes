@@ -123,6 +123,7 @@ for (const photo of factoryTour.querySelectorAll(".factory-photo")) {
 showFactoryStage(factoryStage);
 
 const quote = new Map();
+const maxQuoteQuantity = 99999;
 const dialog = document.querySelector("#quote-dialog");
 const form = document.querySelector("#quote-form");
 const quoteItems = document.querySelector("#quote-items");
@@ -142,7 +143,11 @@ const whatsappLink = document.querySelector("#whatsapp-link");
 const whatsappDestination = new URL(whatsappLink.href);
 const emailLink = document.querySelector("#email-link");
 const emailDestination = emailLink.getAttribute("href");
-const quoteCounters = document.querySelectorAll(".quote-count");
+const quoteCounters = [...document.querySelectorAll(".quote-count")].map((counter) => ({
+  counter,
+  link: counter.parentElement,
+  label: counter.previousElementSibling.textContent,
+}));
 const enquiryEndpoint = form.dataset.enquiryApi;
 const quoteContact = document.querySelector("#quote-contact");
 const quotePhone = form.elements.phone;
@@ -183,6 +188,10 @@ if (enquiryEndpoint && ["http:", "https:"].includes(window.location.protocol)) {
 
 const filterButtons = document.querySelectorAll(".catalogue-filters button");
 const productCards = document.querySelectorAll("#product-recommendations .product");
+const catalogueButtons = [...document.querySelectorAll(".js-add")].map((button) => ({
+  button,
+  select: button.dataset.productSelect ? document.getElementById(button.dataset.productSelect) : null,
+}));
 const finderStatus = document.querySelector("#finder-status");
 
 for (const button of filterButtons) {
@@ -199,12 +208,31 @@ for (const button of filterButtons) {
   });
 }
 
+function catalogueProductKey({ button, select }) {
+  return select?.value ?? button.dataset.product;
+}
+
+function updateCatalogueButton(entry) {
+  const key = catalogueProductKey(entry);
+  const added = quote.has(key);
+  entry.button.textContent = added ? "Add another" : "Add to quote";
+  entry.button.setAttribute("aria-label", `${added ? "Add another" : "Add to quote"} ${products.get(key).name}`);
+}
+
+function renderQuoteSummary() {
+  let count = 0;
+  for (const quantity of quote.values()) count += quantity;
+  for (const { counter, link, label } of quoteCounters) {
+    counter.textContent = count > 99 ? "99+" : count;
+    link.setAttribute("aria-label", `${label}, ${count} ${count === 1 ? "item" : "items"}`);
+  }
+  catalogueButtons.forEach(updateCatalogueButton);
+}
+
 function renderQuote() {
-  quoteCounters.forEach((counter) => {
-    counter.textContent = quote.size;
-    counter.hidden = quote.size === 0;
-  });
+  renderQuoteSummary();
   emptyQuote.hidden = quote.size > 0;
+  quoteItems.hidden = quote.size === 0;
   quoteItems.replaceChildren();
 
   for (const [key, quantity] of quote) {
@@ -219,7 +247,7 @@ function renderQuote() {
     amount.type = "number";
     amount.inputMode = "numeric";
     amount.min = "1";
-    amount.max = "99999";
+    amount.max = String(maxQuoteQuantity);
     amount.required = true;
     amount.value = quantity;
     amount.setAttribute("aria-label", `${product.name}, quantity in ${pluralUnits[product.unit]}`);
@@ -229,7 +257,10 @@ function renderQuote() {
     unit.textContent = pluralUnits[product.unit];
     quantityField.append(amount, unit);
     amount.addEventListener("input", () => {
-      if (amount.validity.valid) quote.set(key, amount.valueAsNumber);
+      if (amount.validity.valid) {
+        quote.set(key, amount.valueAsNumber);
+        renderQuoteSummary();
+      }
     });
 
     const remove = document.createElement("button");
@@ -249,15 +280,19 @@ function renderQuote() {
   }
 }
 
-function addProduct(key) {
-  if (!products.has(key)) return;
-  if (!quote.has(key)) quote.set(key, 1);
+function addProduct(key, increment = false) {
+  const product = products.get(key);
+  if (!product) return;
+  const current = quote.get(key) ?? 0;
+  const quantity = Math.min(maxQuoteQuantity, increment ? current + 1 : current || 1);
+  quote.set(key, quantity);
   renderQuote();
-  quoteStatus.textContent = `${products.get(key).name} added to your enquiry.`;
+  const unit = quantity === 1 ? product.unit : pluralUnits[product.unit];
+  quoteStatus.textContent = `${product.name}. ${quantity} ${unit} in your quote.`;
 }
 
 function showQuoteForm() {
-  heading.textContent = supply.value === "Sample request" ? "Request a sample" : "Build your quote";
+  heading.textContent = supply.value === "Sample request" ? "Request a sample" : "Your quote";
   form.hidden = false;
   review.hidden = true;
   feedback.hidden = true;
@@ -280,13 +315,11 @@ document.querySelectorAll(".js-quote").forEach((button) => {
   });
 });
 
-document.querySelectorAll(".js-add").forEach((button) => {
-  button.addEventListener("click", () => {
-    const pullSelector = document.getElementById(button.dataset.productSelect);
-    addProduct(pullSelector?.value ?? button.dataset.product);
-    openQuote("Bulk quote");
-  });
-});
+for (const entry of catalogueButtons) {
+  entry.button.addEventListener("click", () => addProduct(catalogueProductKey(entry), true));
+  entry.select?.addEventListener("change", () => updateCatalogueButton(entry));
+}
+renderQuote();
 
 document.querySelectorAll(".js-sample").forEach((button) => {
   button.addEventListener("click", () => {
@@ -296,7 +329,7 @@ document.querySelectorAll(".js-sample").forEach((button) => {
 });
 
 quoteProduct.addEventListener("change", () => {
-  addProduct(quoteProduct.value);
+  addProduct(quoteProduct.value, true);
   quoteProduct.value = "";
 });
 supply.addEventListener("change", showQuoteForm);
