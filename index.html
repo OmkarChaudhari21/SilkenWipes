@@ -23,9 +23,9 @@
         <span>Silken<span class="wordmark-light">Wipes</span></span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="#products">Catalogue</a>
         <a href="#coffee">The coffee test</a>
         <a href="#factory">Factory walkthrough</a>
+        <a href="#products">Catalogue</a>
       </nav>
       <a class="button button-small button-solid js-quote" href="https://wa.me/" aria-haspopup="dialog">Get a quote <span class="quote-count" hidden>0</span></a>
     </div>
@@ -50,6 +50,107 @@
 
       <div class="hero-product">
         <img src="assets/silken-wipes-product-range-warm.jpg" width="1536" height="1024" alt="Silken Wipes facial tissue packs, loose tissues and kitchen roll" fetchpriority="high">
+      </div>
+    </section>
+
+    <section class="coffee-section" id="coffee" aria-labelledby="coffee-heading">
+      <div class="wrap coffee-grid">
+        <div class="coffee-intro">
+          <p class="eyebrow">See it in action</p>
+          <h2 id="coffee-heading">The coffee test.</h2>
+          <p>A coffee spill is part of café life. See what happens when a Silken Wipes tissue meets one.</p>
+        </div>
+        <div class="demo-stage" id="demo-stage" data-step="0">
+          <img class="demo-image demo-image-spill" id="coffee-image" src="assets/coffee-table.webp" width="840" height="840" alt="" loading="lazy">
+          <img class="demo-image demo-image-clean" src="assets/coffee-result.webp" width="840" height="840" alt="" fetchpriority="low">
+          <div class="demo-tint" aria-hidden="true"></div>
+          <div class="demo-sheet" aria-hidden="true"></div>
+          <span class="demo-scene" id="demo-scene" aria-hidden="true">The spill</span>
+        </div>
+        <div class="coffee-controls">
+          <div class="demo-steps" role="group" aria-label="Coffee test steps">
+            <button class="step-button" type="button" data-step="0" aria-pressed="true">Spill</button>
+            <button class="step-button" type="button" data-step="1" aria-pressed="false">Wipe</button>
+            <button class="step-button" type="button" data-step="2" aria-pressed="false">Result</button>
+          </div>
+          <p class="demo-description" id="demo-description" role="status">A splash of coffee lands on the counter.</p>
+          <div class="coffee-actions">
+            <button class="button button-solid js-sample" type="button">Request a sample</button>
+            <a class="text-link social-link" href="https://www.instagram.com/silkenwipes/reel/DgjzG_fOAA_/" target="_blank" rel="noopener noreferrer"><img class="social-mark social-mark-instagram" src="assets/instagram-mark.png" width="20" height="20" alt="">Watch on Instagram</a>
+          </div>
+          <p class="demo-note">Interactive illustration based on the Silken Wipes reel.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="factory-section" id="factory" aria-labelledby="factory-heading">
+      <div class="wrap factory-wrap">
+        <div class="factory-heading">
+          <p class="eyebrow">Inside Silken Wipes</p>
+          <h2 id="factory-heading">From paper roll to dispatch.</h2>
+          <p>Follow a tissue order through our Pune unit, one stage at a time.</p>
+        </div>
+
+        <div class="factory-tour" id="factory-tour">
+          <div class="factory-tabs" role="tablist" aria-label="Factory stages">
+            <button type="button" id="factory-tab-paper" role="tab" aria-selected="true" aria-controls="factory-panel-paper">Paper</button>
+            <button type="button" id="factory-tab-convert" role="tab" aria-selected="false" aria-controls="factory-panel-convert" tabindex="-1">Convert</button>
+            <button type="button" id="factory-tab-pack" role="tab" aria-selected="false" aria-controls="factory-panel-pack" tabindex="-1">Pack</button>
+            <button type="button" id="factory-tab-dispatch" role="tab" aria-selected="false" aria-controls="factory-panel-dispatch" tabindex="-1">Dispatch</button>
+          </div>
+          <div class="factory-progress">
+            <span id="factory-position" aria-live="polite" aria-atomic="true">Step 1 of 4</span>
+            <span class="factory-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="factory-panels" id="factory-panels">
+            <article class="factory-panel" id="factory-panel-paper" role="tabpanel" aria-labelledby="factory-tab-paper" tabindex="0">
+              <div class="factory-photo">
+                <img src="assets/factory-paper.webp" width="485" height="860" alt="Large wrapped rolls of white paper stacked in the Silken Wipes unit" loading="lazy">
+              </div>
+              <div class="factory-copy">
+                <h3>It starts with a paper roll.</h3>
+                <p>Before there’s a pack of tissues, there are large rolls of paper ready for the machines. Open the reel to hear the sounds of the factory floor.</p>
+                <a class="button factory-watch" href="https://www.instagram.com/silkenwipes/reel/DfGv7UfyxB3/" target="_blank" rel="noopener noreferrer"><span class="play-icon" aria-hidden="true"></span> Watch the paper roll reel</a>
+              </div>
+            </article>
+            <article class="factory-panel" id="factory-panel-convert" role="tabpanel" aria-labelledby="factory-tab-convert" tabindex="0" hidden>
+              <div class="factory-photo">
+                <img src="assets/factory-convert.webp" width="485" height="860" alt="An operator adjusting controls on a tissue converting machine" loading="lazy">
+              </div>
+              <div class="factory-copy">
+                <h3>From roll to folded sheets.</h3>
+                <p>See the converting equipment and the stacks of folded tissues coming off the line, ready to be packed.</p>
+                <a class="button factory-watch" href="https://www.instagram.com/silkenwipes/reel/DgohNOqMKpu/" target="_blank" rel="noopener noreferrer"><span class="play-icon" aria-hidden="true"></span> Watch the converting reel</a>
+              </div>
+            </article>
+            <article class="factory-panel" id="factory-panel-pack" role="tabpanel" aria-labelledby="factory-tab-pack" tabindex="0" hidden>
+              <div class="factory-photo">
+                <img src="assets/factory-pack.webp" width="485" height="860" alt="Silken Wipes tissue packets next to the sealing machine at the packing station" loading="lazy">
+              </div>
+              <div class="factory-copy">
+                <h3>Packed and sealed.</h3>
+                <p>The team prepares the tissue packs at the sealing station. The reel shows the hands-on work behind each finished pack.</p>
+                <a class="button factory-watch" href="https://www.instagram.com/silkenwipes/reel/Dfwfw8sSGS9/" target="_blank" rel="noopener noreferrer"><span class="play-icon" aria-hidden="true"></span> Watch the packing reel</a>
+              </div>
+            </article>
+            <article class="factory-panel" id="factory-panel-dispatch" role="tabpanel" aria-labelledby="factory-tab-dispatch" tabindex="0" hidden>
+              <div class="factory-photo">
+                <img src="assets/factory-dispatch.webp" width="485" height="860" alt="Wrapped bundles of Silken Wipes loaded inside a yellow delivery vehicle" loading="lazy">
+              </div>
+              <div class="factory-copy">
+                <h3>Ready to head out.</h3>
+                <p>The sealed packs are bundled and loaded for delivery. See a bulk order ready to leave the unit.</p>
+                <a class="button factory-watch" href="https://www.instagram.com/silkenwipes/reel/Dgg4u_WsWq6/" target="_blank" rel="noopener noreferrer"><span class="play-icon" aria-hidden="true"></span> Watch the dispatch reel</a>
+              </div>
+            </article>
+          </div>
+
+          <div class="factory-actions">
+            <button class="button factory-back" id="factory-back" type="button" disabled>Previous step</button>
+            <button class="button factory-next" id="factory-next" type="button">Next step</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -171,107 +272,6 @@
           </article>
         </div>
         <p id="quote-status" class="sr-only" role="status"></p>
-      </div>
-    </section>
-
-    <section class="coffee-section" id="coffee" aria-labelledby="coffee-heading">
-      <div class="wrap coffee-grid">
-        <div class="coffee-intro">
-          <p class="eyebrow">See it in action</p>
-          <h2 id="coffee-heading">The coffee test.</h2>
-          <p>A coffee spill is part of café life. See what happens when a Silken Wipes tissue meets one.</p>
-        </div>
-        <div class="demo-stage" id="demo-stage" data-step="0">
-          <img class="demo-image demo-image-spill" id="coffee-image" src="assets/coffee-table.webp" width="840" height="840" alt="" loading="lazy">
-          <img class="demo-image demo-image-clean" src="assets/coffee-result.webp" width="840" height="840" alt="" fetchpriority="low">
-          <div class="demo-tint" aria-hidden="true"></div>
-          <div class="demo-sheet" aria-hidden="true"></div>
-          <span class="demo-scene" id="demo-scene" aria-hidden="true">The spill</span>
-        </div>
-        <div class="coffee-controls">
-          <div class="demo-steps" role="group" aria-label="Coffee test steps">
-            <button class="step-button" type="button" data-step="0" aria-pressed="true">Spill</button>
-            <button class="step-button" type="button" data-step="1" aria-pressed="false">Wipe</button>
-            <button class="step-button" type="button" data-step="2" aria-pressed="false">Result</button>
-          </div>
-          <p class="demo-description" id="demo-description" role="status">A splash of coffee lands on the counter.</p>
-          <div class="coffee-actions">
-            <button class="button button-solid js-sample" type="button">Request a sample</button>
-            <a class="text-link social-link" href="https://www.instagram.com/silkenwipes/reel/DgjzG_fOAA_/" target="_blank" rel="noopener noreferrer"><img class="social-mark social-mark-instagram" src="assets/instagram-mark.png" width="20" height="20" alt="">Watch on Instagram</a>
-          </div>
-          <p class="demo-note">Interactive illustration based on the Silken Wipes reel.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="factory-section" id="factory" aria-labelledby="factory-heading">
-      <div class="wrap factory-wrap">
-        <div class="factory-heading">
-          <p class="eyebrow">Inside Silken Wipes</p>
-          <h2 id="factory-heading">From paper roll to dispatch.</h2>
-          <p>Follow a tissue order through our Pune unit, one stage at a time.</p>
-        </div>
-
-        <div class="factory-tour" id="factory-tour">
-          <div class="factory-tabs" role="tablist" aria-label="Factory stages">
-            <button type="button" id="factory-tab-paper" role="tab" aria-selected="true" aria-controls="factory-panel-paper">Paper</button>
-            <button type="button" id="factory-tab-convert" role="tab" aria-selected="false" aria-controls="factory-panel-convert" tabindex="-1">Convert</button>
-            <button type="button" id="factory-tab-pack" role="tab" aria-selected="false" aria-controls="factory-panel-pack" tabindex="-1">Pack</button>
-            <button type="button" id="factory-tab-dispatch" role="tab" aria-selected="false" aria-controls="factory-panel-dispatch" tabindex="-1">Dispatch</button>
-          </div>
-          <div class="factory-progress">
-            <span id="factory-position" aria-live="polite" aria-atomic="true">Step 1 of 4</span>
-            <span class="factory-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          </div>
-
-          <div class="factory-panels" id="factory-panels">
-            <article class="factory-panel" id="factory-panel-paper" role="tabpanel" aria-labelledby="factory-tab-paper" tabindex="0">
-              <div class="factory-photo">
-                <img src="assets/factory-paper.webp" width="485" height="860" alt="Large wrapped rolls of white paper stacked in the Silken Wipes unit" loading="lazy">
-              </div>
-              <div class="factory-copy">
-                <h3>It starts with a paper roll.</h3>
-                <p>Before there’s a pack of tissues, there are large rolls of paper ready for the machines. Open the reel to hear the sounds of the factory floor.</p>
-                <a class="button factory-watch" href="https://www.instagram.com/silkenwipes/reel/DfGv7UfyxB3/" target="_blank" rel="noopener noreferrer"><span class="play-icon" aria-hidden="true"></span> Watch the paper roll reel</a>
-              </div>
-            </article>
-            <article class="factory-panel" id="factory-panel-convert" role="tabpanel" aria-labelledby="factory-tab-convert" tabindex="0" hidden>
-              <div class="factory-photo">
-                <img src="assets/factory-convert.webp" width="485" height="860" alt="An operator adjusting controls on a tissue converting machine" loading="lazy">
-              </div>
-              <div class="factory-copy">
-                <h3>From roll to folded sheets.</h3>
-                <p>See the converting equipment and the stacks of folded tissues coming off the line, ready to be packed.</p>
-                <a class="button factory-watch" href="https://www.instagram.com/silkenwipes/reel/DgohNOqMKpu/" target="_blank" rel="noopener noreferrer"><span class="play-icon" aria-hidden="true"></span> Watch the converting reel</a>
-              </div>
-            </article>
-            <article class="factory-panel" id="factory-panel-pack" role="tabpanel" aria-labelledby="factory-tab-pack" tabindex="0" hidden>
-              <div class="factory-photo">
-                <img src="assets/factory-pack.webp" width="485" height="860" alt="Silken Wipes tissue packets next to the sealing machine at the packing station" loading="lazy">
-              </div>
-              <div class="factory-copy">
-                <h3>Packed and sealed.</h3>
-                <p>The team prepares the tissue packs at the sealing station. The reel shows the hands-on work behind each finished pack.</p>
-                <a class="button factory-watch" href="https://www.instagram.com/silkenwipes/reel/Dfwfw8sSGS9/" target="_blank" rel="noopener noreferrer"><span class="play-icon" aria-hidden="true"></span> Watch the packing reel</a>
-              </div>
-            </article>
-            <article class="factory-panel" id="factory-panel-dispatch" role="tabpanel" aria-labelledby="factory-tab-dispatch" tabindex="0" hidden>
-              <div class="factory-photo">
-                <img src="assets/factory-dispatch.webp" width="485" height="860" alt="Wrapped bundles of Silken Wipes loaded inside a yellow delivery vehicle" loading="lazy">
-              </div>
-              <div class="factory-copy">
-                <h3>Ready to head out.</h3>
-                <p>The sealed packs are bundled and loaded for delivery. See a bulk order ready to leave the unit.</p>
-                <a class="button factory-watch" href="https://www.instagram.com/silkenwipes/reel/Dgg4u_WsWq6/" target="_blank" rel="noopener noreferrer"><span class="play-icon" aria-hidden="true"></span> Watch the dispatch reel</a>
-              </div>
-            </article>
-          </div>
-
-          <div class="factory-actions">
-            <button class="button factory-back" id="factory-back" type="button" disabled>Previous step</button>
-            <button class="button factory-next" id="factory-next" type="button">Next step</button>
-          </div>
-        </div>
       </div>
     </section>
 
