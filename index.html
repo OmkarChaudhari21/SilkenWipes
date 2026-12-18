@@ -274,6 +274,13 @@
         <div class="catalogue-actions">
           <a class="button button-solid js-quote" href="https://wa.me/" aria-haspopup="dialog"><span>View quote</span> <span class="quote-count" aria-hidden="true">0</span></a>
         </div>
+        <template id="catalogue-quantity-template">
+          <div class="catalogue-quantity" role="group" hidden>
+            <button type="button" class="quantity-minus">−</button>
+            <span class="quantity-value"></span>
+            <button type="button" class="quantity-plus">+</button>
+          </div>
+        </template>
         <p id="quote-status" class="sr-only" role="status"></p>
       </div>
     </section>

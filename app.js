@@ -188,10 +188,19 @@ if (enquiryEndpoint && ["http:", "https:"].includes(window.location.protocol)) {
 
 const filterButtons = document.querySelectorAll(".catalogue-filters button");
 const productCards = document.querySelectorAll("#product-recommendations .product");
-const catalogueButtons = [...document.querySelectorAll(".js-add")].map((button) => ({
-  button,
-  select: button.dataset.productSelect ? document.getElementById(button.dataset.productSelect) : null,
-}));
+const quantityTemplate = document.querySelector("#catalogue-quantity-template").content.firstElementChild;
+const catalogueControls = [...document.querySelectorAll(".js-add")].map((button) => {
+  const stepper = quantityTemplate.cloneNode(true);
+  button.after(stepper);
+  return {
+    button,
+    select: button.dataset.productSelect ? document.getElementById(button.dataset.productSelect) : null,
+    stepper,
+    minus: stepper.querySelector(".quantity-minus"),
+    value: stepper.querySelector(".quantity-value"),
+    plus: stepper.querySelector(".quantity-plus"),
+  };
+});
 const finderStatus = document.querySelector("#finder-status");
 
 for (const button of filterButtons) {
@@ -212,11 +221,18 @@ function catalogueProductKey({ button, select }) {
   return select?.value ?? button.dataset.product;
 }
 
-function updateCatalogueButton(entry) {
+function updateCatalogueQuantity(entry) {
   const key = catalogueProductKey(entry);
-  const added = quote.has(key);
-  entry.button.textContent = added ? "Add another" : "Add to quote";
-  entry.button.setAttribute("aria-label", `${added ? "Add another" : "Add to quote"} ${products.get(key).name}`);
+  const name = products.get(key).name;
+  const quantity = quote.get(key) ?? 0;
+  entry.button.hidden = quantity > 0;
+  entry.button.setAttribute("aria-label", `Add to quote — ${name}`);
+  entry.stepper.hidden = quantity === 0;
+  entry.stepper.setAttribute("aria-label", `Quote quantity for ${name}`);
+  entry.minus.setAttribute("aria-label", `Decrease quantity of ${name}`);
+  entry.plus.setAttribute("aria-label", `Increase quantity of ${name}`);
+  entry.plus.disabled = quantity === maxQuoteQuantity;
+  entry.value.textContent = quantity;
 }
 
 function renderQuoteSummary() {
@@ -226,7 +242,7 @@ function renderQuoteSummary() {
     counter.textContent = count > 99 ? "99+" : count;
     link.setAttribute("aria-label", `${label}, ${count} ${count === 1 ? "item" : "items"}`);
   }
-  catalogueButtons.forEach(updateCatalogueButton);
+  catalogueControls.forEach(updateCatalogueQuantity);
 }
 
 function renderQuote() {
@@ -269,10 +285,8 @@ function renderQuote() {
     remove.textContent = "×";
     remove.setAttribute("aria-label", `Remove ${product.name}`);
     remove.addEventListener("click", () => {
-      quote.delete(key);
-      renderQuote();
+      setQuoteQuantity(key, 0);
       quoteProduct.focus();
-      quoteStatus.textContent = `${product.name} removed from your enquiry.`;
     });
 
     item.append(name, quantityField, remove);
@@ -280,15 +294,21 @@ function renderQuote() {
   }
 }
 
-function addProduct(key, increment = false) {
+function setQuoteQuantity(key, quantity) {
   const product = products.get(key);
   if (!product) return;
-  const current = quote.get(key) ?? 0;
-  const quantity = Math.min(maxQuoteQuantity, increment ? current + 1 : current || 1);
-  quote.set(key, quantity);
+  if (quantity > 0) quote.set(key, quantity);
+  else quote.delete(key);
   renderQuote();
   const unit = quantity === 1 ? product.unit : pluralUnits[product.unit];
-  quoteStatus.textContent = `${product.name}. ${quantity} ${unit} in your quote.`;
+  quoteStatus.textContent = quantity > 0
+    ? `${product.name}. ${quantity} ${unit} in your quote.`
+    : `${product.name} removed from your quote.`;
+}
+
+function addProduct(key, increment = false) {
+  const current = quote.get(key) ?? 0;
+  setQuoteQuantity(key, Math.min(maxQuoteQuantity, increment ? current + 1 : current || 1));
 }
 
 function showQuoteForm() {
@@ -315,9 +335,18 @@ document.querySelectorAll(".js-quote").forEach((button) => {
   });
 });
 
-for (const entry of catalogueButtons) {
-  entry.button.addEventListener("click", () => addProduct(catalogueProductKey(entry), true));
-  entry.select?.addEventListener("change", () => updateCatalogueButton(entry));
+for (const entry of catalogueControls) {
+  entry.button.addEventListener("click", () => {
+    addProduct(catalogueProductKey(entry), true);
+    entry.plus.focus({ preventScroll: true });
+  });
+  entry.plus.addEventListener("click", () => addProduct(catalogueProductKey(entry), true));
+  entry.minus.addEventListener("click", () => {
+    const key = catalogueProductKey(entry);
+    setQuoteQuantity(key, (quote.get(key) ?? 0) - 1);
+    if (entry.stepper.hidden) entry.button.focus({ preventScroll: true });
+  });
+  entry.select?.addEventListener("change", () => updateCatalogueQuantity(entry));
 }
 renderQuote();
 
