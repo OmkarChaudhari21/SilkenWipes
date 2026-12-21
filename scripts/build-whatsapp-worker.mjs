@@ -12,6 +12,7 @@ const mimeTypes = new Map([
   [".webp", "image/webp"],
   [".png", "image/png"],
   [".jpg", "image/jpeg"],
+  [".mp4", "video/mp4"],
 ]);
 
 const assets = {};

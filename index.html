@@ -23,7 +23,7 @@
         <span>Silken<span class="wordmark-light">Wipes</span></span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="#coffee">The coffee test</a>
+        <a href="#coffee">Café demo</a>
         <a href="#factory">Factory walkthrough</a>
         <a href="#products">Catalogue</a>
       </nav>
@@ -43,7 +43,7 @@
         </div>
         <div class="hero-actions">
           <a class="button button-solid js-quote" href="https://wa.me/" aria-haspopup="dialog">Get a bulk quote</a>
-          <a class="button button-outline" href="#coffee">Try the coffee test <span class="play-icon" aria-hidden="true"></span></a>
+          <a class="button button-outline" href="#coffee">Watch the café demo <span class="play-icon" aria-hidden="true"></span></a>
         </div>
         <p class="hero-location"><span class="location-dot" aria-hidden="true"></span> B2B tissue supply from Pune, Maharashtra</p>
       </div>
@@ -53,32 +53,24 @@
       </div>
     </section>
 
-    <section class="coffee-section" id="coffee" aria-labelledby="coffee-heading">
-      <div class="wrap coffee-grid">
-        <div class="coffee-intro">
-          <p class="eyebrow">See it in action</p>
-          <h2 id="coffee-heading">The coffee test.</h2>
-          <p>A coffee spill is part of café life. See what happens when a Silken Wipes tissue meets one.</p>
+    <section class="cafe-demo" id="coffee" aria-labelledby="coffee-heading">
+      <div class="wrap cafe-demo-grid">
+        <div class="cafe-demo-intro">
+          <h2 id="coffee-heading">The café reset.</h2>
+          <p id="cafe-demo-description">Watch a folded tissue wipe up a coffee spill beside a steaming mug.</p>
         </div>
-        <div class="demo-stage" id="demo-stage" data-step="0">
-          <img class="demo-image demo-image-spill" id="coffee-image" src="assets/coffee-table.webp" width="840" height="840" alt="" loading="lazy">
-          <img class="demo-image demo-image-clean" src="assets/coffee-result.webp" width="840" height="840" alt="" fetchpriority="low">
-          <div class="demo-tint" aria-hidden="true"></div>
-          <div class="demo-sheet" aria-hidden="true"></div>
-          <span class="demo-scene" id="demo-scene" aria-hidden="true">The spill</span>
+        <div class="cafe-demo-stage">
+          <video id="cafe-reset-video" class="cafe-demo-video" width="360" height="640" poster="assets/cafe-reset-poster.jpg" src="assets/cafe-reset.mp4" controls playsinline muted preload="none" aria-describedby="cafe-demo-description">
+            <a href="assets/cafe-reset.mp4">Open the café demo video</a>
+          </video>
         </div>
-        <div class="coffee-controls">
-          <div class="demo-steps" role="group" aria-label="Coffee test steps">
-            <button class="step-button" type="button" data-step="0" aria-pressed="true">Spill</button>
-            <button class="step-button" type="button" data-step="1" aria-pressed="false">Wipe</button>
-            <button class="step-button" type="button" data-step="2" aria-pressed="false">Result</button>
+        <div class="cafe-demo-controls">
+          <div class="cafe-demo-chapters" role="group" aria-label="Jump to a moment in the video">
+            <button type="button" data-time="0" aria-controls="cafe-reset-video" aria-pressed="true">Spill</button>
+            <button type="button" data-time="1.1" aria-controls="cafe-reset-video" aria-pressed="false">Wipe</button>
+            <button type="button" data-time="3.5" aria-controls="cafe-reset-video" aria-pressed="false">Clean counter</button>
           </div>
-          <p class="demo-description" id="demo-description" role="status">A splash of coffee lands on the counter.</p>
-          <div class="coffee-actions">
-            <button class="button button-solid js-sample" type="button">Request a sample</button>
-            <a class="text-link social-link" href="https://www.instagram.com/silkenwipes/reel/DgjzG_fOAA_/" target="_blank" rel="noopener noreferrer"><img class="social-mark social-mark-instagram" src="assets/instagram-mark.png" width="20" height="20" alt="">Watch on Instagram</a>
-          </div>
-          <p class="demo-note">Interactive illustration based on the Silken Wipes reel.</p>
+          <button class="button button-solid js-sample" type="button">Request a sample</button>
         </div>
       </div>
     </section>

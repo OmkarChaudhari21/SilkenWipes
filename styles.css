@@ -72,40 +72,48 @@ h1 em { color: var(--accent); font-weight: 500; }
 .hero-product { overflow: hidden; border-radius: 1.2rem; background: #e9bc9c; }
 .hero-product img { width: 100%; height: auto; }
 
-.coffee-section { background: var(--peach); border-block: 1px solid var(--edge); }
-.coffee-grid { display: grid; gap: .85rem; padding-block: 2.8rem; }
-.coffee-intro { margin-bottom: .35rem; }
 h2 { font-size: clamp(2.3rem, 7vw, 4.2rem); line-height: 1.07; letter-spacing: -.058em; }
-.coffee-intro h2, .section-heading h2 { margin-top: .4rem; }
-.coffee-intro > p:not(.eyebrow), .demo-description { margin-top: .75rem; max-width: 31rem; color: var(--muted); }
-.demo-steps { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 24rem; gap: .24rem; padding: .25rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--white); }
-.step-button { min-height: 2.5rem; padding: .35rem .42rem; border: 0; border-radius: 999px; color: var(--wine); background: transparent; font-weight: 700; font-size: .875rem; }
-.step-button:hover:not([aria-pressed="true"]) { background: var(--blush); }
-.step-button[aria-pressed="true"] { background: var(--wine); color: #fff; }
-.demo-description { min-height: 3.1rem; }
-.coffee-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin-top: .65rem; }
+.section-heading h2 { margin-top: .4rem; }
+.cafe-demo { background: var(--peach); border-block: 1px solid var(--edge); }
+.cafe-demo-grid { display: grid; gap: 1.15rem; padding-block: 2.8rem; }
+.cafe-demo-intro p { max-width: 27rem; margin-top: .75rem; color: var(--muted); }
+.cafe-demo-stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(.7rem, 2.8vw, 1.5rem);
+  border: 1px solid var(--edge);
+  border-radius: 1.2rem;
+  background: radial-gradient(ellipse at 38% 30%, #fce8d7, #e5ba9e);
+}
+.cafe-demo-video {
+  display: block;
+  width: min(100%, 15.75rem);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: .85rem;
+  background: #29201d;
+  box-shadow: 0 .9rem 2.15rem #5a302936;
+}
+.cafe-demo-controls { display: grid; justify-items: start; gap: .9rem; }
+.cafe-demo-chapters { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cafe-demo-chapters button {
+  min-height: 2.75rem;
+  padding: .45rem .8rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--wine);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.cafe-demo-chapters button:hover:not([aria-pressed="true"]) { background: var(--blush); }
+.cafe-demo-chapters [aria-pressed="true"] { border-color: var(--wine); background: var(--wine); color: var(--on-wine); }
 .text-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--wine); font-size: .875rem; font-weight: 700; text-underline-offset: .26em; }
 .social-link { display: inline-flex; align-items: center; gap: .42rem; }
 .social-mark { width: 1.25rem; height: 1.25rem; padding: .15rem; flex: none; border-radius: .31rem; }
 .social-mark-whatsapp { background: #087b51; }
 .social-mark-instagram { background: linear-gradient(135deg, #6141aa, #b31c64 62%, #cf5429); }
-.demo-note { margin-top: .6rem; color: var(--muted); font-size: .82rem; }
-.demo-stage { position: relative; isolation: isolate; overflow: hidden; width: 100%; min-height: 15rem; aspect-ratio: 1.18; border-radius: 1.2rem; background: #e2c7b5; }
-.demo-image, .demo-tint { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.demo-image { transform: scale(1.025); transition: transform .6s, opacity .18s; }
-.demo-image-clean { opacity: 0; transform: scale(1.09); }
-.demo-tint { pointer-events: none; background: linear-gradient(0deg,#2f171934 0%,transparent 32%); }
-.demo-stage.image-missing .demo-image-spill { display: none; }
-.demo-stage.image-missing::before { position: absolute; inset: 0; content: ""; background: radial-gradient(ellipse at 55% 48%, #865641 0 7%, #ba8e70 9%, transparent 13%), linear-gradient(138deg,#f7e7d2,#d6b39e); }
-.demo-stage.image-missing[data-step="2"]::before { background: linear-gradient(138deg,#f7e7d2,#d6b39e); }
-.demo-sheet { position: absolute; top: 30%; left: 30%; width: 48%; height: 46%; pointer-events: none; transform: translate(-95%, 43%) rotate(-35deg); opacity: 0; transition: transform .65s cubic-bezier(.22,.73,.23,1), opacity .25s; clip-path: polygon(1% 3%, 96% 0, 100% 96%, 4% 100%); background: repeating-linear-gradient(42deg,#a18a9133 0 1px,transparent 1px 4px), linear-gradient(120deg,#fffffd,#f0e7e4); }
-.demo-stage[data-step="1"] .demo-sheet { opacity: .98; transform: translate(-13%, 5%) rotate(-14deg); }
-.demo-stage[data-step="1"] .demo-image-spill, .demo-stage[data-step="2"] .demo-image-spill { transform: scale(1.09); }
-.demo-stage[data-step="2"] .demo-image-spill { opacity: 0; }
-.demo-stage[data-step="2"] .demo-image-clean { opacity: 1; }
-.demo-stage[data-step="2"] .demo-sheet { visibility: hidden; }
-.demo-scene { position: absolute; z-index: 2; bottom: .9rem; left: .9rem; padding: .32rem .66rem; border-radius: .4rem; color: #fff; background: #42142ee8; font-size: .875rem; font-weight: 700; }
-
 .factory-section { padding-block: 2.8rem 3rem; color: var(--on-wine); background: linear-gradient(120deg, #3a0823, var(--wine-deep) 55%, #59153e); }
 .factory-heading { margin-bottom: 1.4rem; }
 .factory-heading .eyebrow { color: var(--wine-soft); }
@@ -282,11 +290,12 @@ body:has(.quote-drawer[open]) { overflow: hidden; }
   .hero-actions { margin-top: 1.6rem; gap: .65rem; }
   .hero-links { display: none; }
   .hero-location { margin-top: 1.3rem; }
-  .hero-product, .demo-stage { border-radius: 1.45rem; }
-  .coffee-grid { grid-template-columns: 1fr .94fr; grid-template-rows: 1fr auto auto 1fr; gap: 0 clamp(1.5rem, 5vw, 5.1rem); padding-block: 4rem; }
-  .coffee-intro { grid-column: 2; grid-row: 2; margin-bottom: 1.15rem; }
-  .coffee-controls { grid-column: 2; grid-row: 3; }
-  .demo-stage { grid-column: 1; grid-row: 1 / 5; align-self: center; }
+  .hero-product, .cafe-demo-stage { border-radius: 1.45rem; }
+  .cafe-demo-grid { grid-template-columns: minmax(0, 1fr) minmax(0, .94fr); grid-template-rows: 1fr auto auto 1fr; gap: 0 clamp(1.5rem, 5vw, 5.1rem); padding-block: 4rem; }
+  .cafe-demo-intro { grid-column: 2; grid-row: 2; margin-bottom: 1.15rem; }
+  .cafe-demo-controls { grid-column: 2; grid-row: 3; }
+  .cafe-demo-stage { grid-column: 1; grid-row: 1 / 5; }
+  .cafe-demo-video { width: min(100%, 16.875rem); }
   .factory-section { padding-block: 3.8rem 4rem; }
   .factory-heading { margin-bottom: 0; }
   .factory-heading > p:last-child { max-width: 24rem; }

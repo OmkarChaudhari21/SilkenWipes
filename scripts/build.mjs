@@ -22,7 +22,7 @@ if (enquiryEmail) {
 }
 
 const published = new Set(["index.html", "_headers"]);
-for (const [, target] of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+for (const [, target] of html.matchAll(/\b(?:src|href|poster)="([^"]+)"/g)) {
   if (target.startsWith("#") || /^(?:https:\/\/|mailto:)/.test(target)) continue;
   if (!/^(?:[\w-]+\.(?:js|css)|assets\/[\w.-]+)$/.test(target)) {
     throw new Error(`Unexpected local file reference: ${target}`);

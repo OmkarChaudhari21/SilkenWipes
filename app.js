@@ -8,37 +8,25 @@ if (siteFooter && "ResizeObserver" in window) {
   footerObserver.observe(siteFooter, { box: "border-box" });
 }
 
-function provideImageFallback(image, stage) {
-  const markMissing = () => stage.classList.add("image-missing");
-  image.addEventListener("error", markMissing);
-  if (image.complete && !image.naturalWidth) markMissing();
+const cafeVideo = document.querySelector("#cafe-reset-video");
+const cafeChapters = [...document.querySelectorAll(".cafe-demo-chapters button")]
+  .map((button) => ({ button, start: Number(button.dataset.time) }));
+
+function updateCafeChapter() {
+  const active = cafeChapters.findLast((chapter) => cafeVideo.currentTime >= chapter.start);
+  for (const chapter of cafeChapters) {
+    chapter.button.setAttribute("aria-pressed", String(chapter === active));
+  }
 }
 
-const demo = document.querySelector("#demo-stage");
-const demoScene = document.querySelector("#demo-scene");
-const demoDescription = document.querySelector("#demo-description");
-const demoButtons = [...document.querySelectorAll(".step-button")];
-const steps = [
-  { name: "The spill", description: "A splash of coffee lands on the counter." },
-  { name: "The wipe", description: "A tissue is pressed against the coffee." },
-  { name: "The result", description: "The tissue is lifted away, leaving the counter clean." },
-];
-
-provideImageFallback(document.querySelector("#coffee-image"), demo);
-
-function showDemoStep(index) {
-  const step = steps[index];
-  demo.dataset.step = String(index);
-  demoScene.textContent = step.name;
-  demoDescription.textContent = step.description;
-  demoButtons.forEach((button, position) => {
-    button.setAttribute("aria-pressed", String(position === index));
+for (const { button, start } of cafeChapters) {
+  button.addEventListener("click", () => {
+    cafeVideo.currentTime = start;
+    updateCafeChapter();
+    cafeVideo.play().catch(() => {});
   });
 }
-
-demoButtons.forEach((button, index) => {
-  button.addEventListener("click", () => showDemoStep(index));
-});
+cafeVideo.addEventListener("timeupdate", updateCafeChapter);
 
 const factoryTour = document.querySelector("#factory-tour");
 const factoryTabs = [...factoryTour.querySelectorAll('[role="tab"]')];
