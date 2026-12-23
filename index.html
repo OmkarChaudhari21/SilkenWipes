@@ -60,7 +60,7 @@
           <p id="cafe-demo-description">Watch a folded tissue wipe up a coffee spill beside a steaming mug.</p>
         </div>
         <div class="cafe-demo-stage">
-          <video id="cafe-reset-video" class="cafe-demo-video" width="360" height="640" poster="assets/cafe-reset-poster.jpg" src="assets/cafe-reset.mp4" controls playsinline muted preload="none" aria-describedby="cafe-demo-description">
+          <video id="cafe-reset-video" class="cafe-demo-video" width="360" height="640" poster="assets/cafe-reset-poster.jpg" src="assets/cafe-reset.mp4" autoplay loop muted playsinline controls aria-describedby="cafe-demo-description">
             <a href="assets/cafe-reset.mp4">Open the café demo video</a>
           </video>
         </div>
@@ -70,7 +70,10 @@
             <button type="button" data-time="1.1" aria-controls="cafe-reset-video" aria-pressed="false">Wipe</button>
             <button type="button" data-time="3.5" aria-controls="cafe-reset-video" aria-pressed="false">Clean counter</button>
           </div>
-          <button class="button button-solid js-sample" type="button">Request a sample</button>
+          <div class="cafe-demo-actions">
+            <button class="button button-solid js-sample" type="button">Request a sample</button>
+            <button class="text-button" id="cafe-demo-playback" type="button" aria-controls="cafe-reset-video" hidden>Pause video</button>
+          </div>
         </div>
       </div>
     </section>

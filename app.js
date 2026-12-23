@@ -9,8 +9,27 @@ if (siteFooter && "ResizeObserver" in window) {
 }
 
 const cafeVideo = document.querySelector("#cafe-reset-video");
+const cafePlayback = document.querySelector("#cafe-demo-playback");
 const cafeChapters = [...document.querySelectorAll(".cafe-demo-chapters button")]
   .map((button) => ({ button, start: Number(button.dataset.time) }));
+
+function updateCafePlayback() {
+  cafePlayback.textContent = cafeVideo.paused ? "Play video" : "Pause video";
+}
+
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  cafeVideo.autoplay = false;
+  cafeVideo.pause();
+}
+cafePlayback.hidden = false;
+cafeVideo.controls = false;
+updateCafePlayback();
+cafeVideo.addEventListener("play", updateCafePlayback);
+cafeVideo.addEventListener("pause", updateCafePlayback);
+cafePlayback.addEventListener("click", () => {
+  if (cafeVideo.paused) cafeVideo.play().catch(() => {});
+  else cafeVideo.pause();
+});
 
 function updateCafeChapter() {
   const active = cafeChapters.findLast((chapter) => cafeVideo.currentTime >= chapter.start);
