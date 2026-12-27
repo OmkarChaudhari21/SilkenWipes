@@ -1,19 +1,28 @@
-Founder editor
-==============
+Founder editor and GitHub sync
+=============================
 
-The public website stays open to everyone. The separate /admin editor requires a ChatGPT sign-in with an email present in the server-side FOUNDER_EDITOR_EMAILS setting. Customer pages contain no sign-in link. An absent allowlist denies all editor requests.
+The customer website is public. The separate /admin editor requires an approved ChatGPT account. FOUNDER_EDITOR_EMAILS remains a runtime secret and is checked on every editor read/write. Identity headers must come from Sites dispatch.
 
-Founders can edit existing page headings, descriptions, catalogue names, sizes and pack information, and replace product and hero/factory images. Quote labels derive from edited catalogue text. New products, new variants, layout changes and code changes still require a source update.
+Founders can add, remove and reorder up to 50 products. Each product has a name, category, specification, pack information, image, quote unit and up to 12 variants. Product and variant identifiers stay fixed when labels change. Quote messages and category filters use the published catalogue. Website headings, descriptions and existing images are also editable.
 
-The editor uses D1 binding DB for versioned content and R2 binding BUCKET for uploaded images. Each published version includes the authenticated editor identity and save time. Concurrent saves are checked against the current version. Founders may load earlier versions and publish to restore them. Content remains stored across deployments. Do not insert seed records during schema migrations.
+Publish writes a version to D1 binding DB using an optimistic version check. Earlier versions can be loaded and published again. The site reads published data directly, so catalogue saves do not require a source deployment. R2 binding BUCKET stores PNG, JPEG and WebP images up to 5 MB.
 
-Image uploads accept PNG, JPEG and WebP, capped at 5 MB. SVG, HTML, external image URLs and arbitrary file paths are rejected. Write requests require an approved authenticated identity and a matching Origin. All routes under /api/admin/ and /admin-assets/ check access on the server.
+Automatic GitHub syncing
+-----------------------
+The workflow .github/workflows/sync-published.yml runs on GitHub every five minutes, on manual dispatch, and when its implementation changes. GitHub scheduling may be delayed. It uses the repository's short-lived GITHUB_TOKEN with contents write permission; no GitHub credential is stored in the public site.
 
-Authentication identity headers must come from Sites dispatch. A plain standalone Worker deployment must not trust caller-provided headers. Use the Sites deployment workflow for this implementation.
+The workflow reads /published-content.json, which exports only already-published text, products, public image references and the content revision. It excludes founder accounts and audit records. scripts/sync-published.mjs downloads referenced images from the fixed site origin, checks paths, sizes and types, and saves content/published.json plus assets/editor-UUID images. The workflow commits only those paths. It never overwrites application code or forces a Git push. Failures appear in GitHub Actions and the founder editor offers a sync status check and an Actions link.
 
-Build with node scripts/build-secure.mjs, then run node scripts/check-security.mjs and node scripts/check-admin.mjs. The build includes ordered migrations under dist/drizzle/. Sites applies them before deploying.
+The secure build reads content/published.json when present and includes its images, so the repository can reproduce the published content. A live database version remains authoritative. The original source fields are retained for migrating prior editor versions. Preserve field mappings or migrate stored values when changing the website template.
 
-Content saved in the editor changes the live database, not source files or GitHub commits. Treat saved versions as business content. Future source changes must preserve field keys or explicitly migrate stored content before changing their mapping. Source publishing must not overwrite database content.
+Build and verify
+----------------
+node scripts/build-secure.mjs
+node scripts/check-security.mjs
+node scripts/check-admin.mjs
+node scripts/check-sync.mjs
 
-Keep the founder allowlist in runtime secrets. Never embed emails, credentials or account IDs into public assets. To revoke editing access, remove the relevant email from the runtime allowlist and redeploy. Public browsing must stay public.
+Only publish via Sites so the authentication boundary remains valid. Migrations under dist/drizzle are applied by Sites before deployment. To revoke founder access, change the runtime allowlist and redeploy.
+
+GitHub Actions must be enabled with permission to write to main. If the default branch is protected, configure the workflow's branch policy before expecting direct commits. Review scheduled-workflow availability after long periods of repository inactivity.
 

@@ -1,4 +1,5 @@
 import { renderContent } from "./content.mjs";
+import { catalogueValues, validateCatalogue, catalogueRender } from "./catalogue.mjs";
 // Identity headers are set by Sites dispatch after authenticating the visitor.
 export function founderEditor(base, adminAssets, template, policy) {
   const escape=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -15,15 +16,17 @@ export function founderEditor(base, adminAssets, template, policy) {
       revision?"SELECT revision, content FROM founder_content WHERE revision = ?":
         "SELECT revision, content FROM founder_content ORDER BY revision DESC LIMIT 1"
     ).bind(...(revision?[revision]:[])).first();
-    return row?{revision:row.revision,values:{...template.seed,...JSON.parse(row.content)}}:{revision:0,values:{...template.seed}};
+    const values=row?{...template.seed,...JSON.parse(row.content)}:{...template.seed,...template.publishedValues};
+    values.__products=catalogueValues(template,values);
+    return {revision:row?row.revision:0,values};
   }
   function valid(values) {
     if(!values||Array.isArray(values)||typeof values!=="object")return false;
-    if(Object.keys(values).length!==template.fields.length)return false;
+    if(Object.keys(values).length!==template.fields.length+1||!validateCatalogue(values.__products,template))return false;
     return template.fields.every(f=>{
       const v=values[f.key];
       if(typeof v!=="string"||v.length>f.max||!v.trim()||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e]/u.test(v))return false;
-      if(f.type==="image")return Object.values(template.seed).includes(v)&&/^assets\/[\w.-]+$/.test(v)||/^\/media\/[a-f0-9-]{36}\.(png|jpg|webp)$/.test(v);
+      if(f.type==="image")return template.publicAssets.includes(v)&&/^assets\/[\w.-]+$/.test(v)||/^\/media\/[a-f0-9-]{36}\.(png|jpg|webp)$/.test(v);
       return true;
     });
   }
@@ -33,9 +36,22 @@ export function founderEditor(base, adminAssets, template, policy) {
     for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>limit){await reader.cancel();throw Error("size")}chunks.push(value)}
     const result=new Uint8Array(length);let pos=0;for(const chunk of chunks){result.set(chunk,pos);pos+=chunk.length}return result;
   }
+  function renderPublished(template,values){
+    const original={...values};delete original.__products;
+    const html=renderContent(template,values);
+    return JSON.stringify(catalogueValues(template,original))===JSON.stringify(values.__products)?html:catalogueRender(html,values.__products);
+  }
   return {
     async fetch(request,env) {
       const url=new URL(request.url),path=url.pathname;
+      if(path==="/published-content.json"&&["GET","HEAD"].includes(request.method)){
+        try{
+          const current=env.DB?await load(env):{revision:0,values:{...template.seed,...template.publishedValues}};
+          current.values.__products=catalogueValues(template,current.values);
+          const images=[...new Set([...Object.values(current.values).filter(v=>typeof v==="string"&&v.startsWith("/media/")),...current.values.__products.map(p=>p.photo).filter(v=>v.startsWith("/media/"))])].sort();
+          return new Response(request.method==="HEAD"?null:JSON.stringify({schema:1,revision:current.revision,values:current.values,images}),{headers:{...policy,"Cache-Control":"no-store","Content-Type":"application/json","X-Robots-Tag":"noindex"}});
+        }catch{return reply({error:"Published content temporarily unavailable"},503)}
+      }
       if(path.startsWith("/media/")){
         if(!/^\/media\/[a-f0-9-]{36}\.(png|jpg|webp)$/.test(path)||!["GET","HEAD"].includes(request.method))return reply("",404);
         const image=await env.BUCKET?.get(path.slice(1));if(!image)return reply("",404);
@@ -55,22 +71,33 @@ export function founderEditor(base, adminAssets, template, policy) {
         if(request.method==="GET"&&path==="/admin-assets/editor.css")return new Response(adminAssets.css,{headers:{...policy,"Cache-Control":"no-store","Content-Type":"text/css; charset=utf-8"}});
         if(!env.DB)return reply({error:"Editor storage is unavailable. No changes have been saved."},503);
         try{
+          if(path==="/api/admin/sync"&&request.method==="GET"){
+            const current=await load(env);
+            try{
+              const response=await fetch("https://raw.githubusercontent.com/OmkarChaudhari21/SilkenWipes/main/content/published.json?t="+Math.floor(Date.now()/60000),{redirect:"error",signal:AbortSignal.timeout(8000),headers:{"Cache-Control":"no-cache"}});
+              if(!response.ok)return reply({state:"pending",revision:current.revision,url:"https://github.com/OmkarChaudhari21/SilkenWipes/actions"});
+              const saved=await response.json();
+              return reply({state:saved.schema===1&&saved.revision===current.revision?"synced":"pending",revision:current.revision,url:"https://github.com/OmkarChaudhari21/SilkenWipes/actions"});
+            }catch{return reply({state:"unknown",revision:current.revision,url:"https://github.com/OmkarChaudhari21/SilkenWipes/actions"})}
+          }
           if(path==="/api/admin/content"&&request.method==="GET"){
             const version=url.searchParams.get("revision");
             if(version!==null&&!/^\d{1,9}$/.test(version))return reply({error:"Invalid version"},400);
             const current=await load(env);
             const selected=version===null?current:await load(env,Number(version));
             const history=(await env.DB.prepare("SELECT revision, saved_at, editor_email FROM founder_content ORDER BY revision DESC LIMIT 20").all()).results;
-            return reply({...selected,currentRevision:current.revision,fields:template.fields,history,email:user.email});
+            return reply({...selected,currentRevision:current.revision,fields:template.fields.filter(f=>!template.catalogue.productFields.includes(f.key)),history,email:user.email});
           }
           if(request.method==="POST"&&request.headers.get("Origin")!==url.origin)return denied();
           if(request.method==="POST"&&request.headers.get("Sec-Fetch-Site")==="cross-site")return denied();
           if(path==="/api/admin/content"&&request.method==="POST"){
             if(request.headers.get("Content-Type")?.split(";")[0]!=="application/json")return reply({error:"JSON required"},415);
-            const data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await bytes(request,100000)));
+            const data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await bytes(request,250000)));
             if(!Number.isSafeInteger(data.revision)||data.revision<0||!valid(data.values))return reply({error:"Check the fields and try again."},400);
-            for(const field of template.fields.filter(f=>f.type==="image"&&data.values[f.key].startsWith("/media/"))){
-              if(!await env.BUCKET?.head(data.values[field.key].slice(1)))return reply({error:"An uploaded image is unavailable."},400);
+            const imagePaths=[...template.fields.filter(f=>f.type==="image").map(f=>data.values[f.key]),...data.values.__products.map(p=>p.photo)];
+            for(const path of imagePaths){
+              if(path.startsWith("/media/")&&!await env.BUCKET?.head(path.slice(1)))return reply({error:"An uploaded image is unavailable."},400);
+              if(path.startsWith("assets/")&&!template.publicAssets.includes(path))return reply({error:"An image is unavailable."},400);
             }
             const result=await env.DB.prepare("INSERT INTO founder_content (content, editor_id, editor_email, saved_at) SELECT ?, ?, ?, ? WHERE COALESCE((SELECT MAX(revision) FROM founder_content), 0) = ?")
               .bind(JSON.stringify(data.values),user.id,user.email,new Date().toISOString(),data.revision).run();
@@ -95,8 +122,8 @@ export function founderEditor(base, adminAssets, template, policy) {
       if(["/","/index.html"].includes(path)&&["GET","HEAD"].includes(request.method)&&env.DB){
         try{
           const {values,revision}=await load(env);
-          if(revision){
-            const html=renderContent(template,values);
+          if(revision||template.publishedValues){
+            const html=renderPublished(template,values);
             return new Response(request.method==="HEAD"?null:html,{headers:{...policy,"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
           }
         }catch{return reply("The website is temporarily unavailable. Please try again shortly.",503)}
