@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "revision": 0,
+  "values": {
+    "f0": "Tissue · Kitchen · Hospitality",
+    "f1": "Simply refined.",
+    "f2": "Facial tissues, starter tissues, pop-up tissues and kitchen rolls for your business.",
+    "f3": "The café reset.",
+    "f4": "Watch a folded tissue soak up a coffee spill and wipe the counter clean.",
+    "f5": "Inside Silken Wipes",
+    "f6": "From paper roll to dispatch.",
+    "f7": "Follow a tissue order through our Pune unit, one stage at a time.",
+    "f8": "It starts with a paper roll.",
+    "f9": "Before there’s a pack of tissues, there are large rolls of paper ready for the machines. Open the reel to hear the sounds of the factory floor.",
+    "f10": "From roll to folded sheets.",
+    "f11": "See the converting equipment and the stacks of folded tissues coming off the line, ready to be packed.",
+    "f12": "Packed and sealed.",
+    "f13": "The team prepares the tissue packs at the sealing station. The reel shows the hands-on work behind each finished pack.",
+    "f14": "Ready to head out.",
+    "f15": "The sealed packs are bundled and loaded for delivery. See a bulk order ready to leave the unit.",
+    "f16": "Tissue Catalogue",
+    "f17": "Explore our tissue collection",
+    "f18": "Soft Facial Tissue",
+    "f19": "27 × 27 cm · 15 GSM",
+    "f20": "Hard Facial Tissue",
+    "f21": "27 × 27 cm · 17 GSM",
+    "f22": "Soft Facial Tissue",
+    "f23": "27 × 30 cm · 15 GSM",
+    "f24": "Starter Tissue",
+    "f25": "22 × 22 cm · 17 GSM",
+    "f26": "10 packets per cover · 50 pulls each",
+    "f27": "Starter Tissue",
+    "f28": "20 × 20 cm · 17 GSM",
+    "f29": "10 packets per cover · 40 pulls each",
+    "f30": "Pop-Up Tissue",
+    "f31": "20 × 10 cm · 17 GSM",
+    "f32": "80 packets per box · 60 pulls each",
+    "f33": "Pop-Up Tissue",
+    "f34": "20 × 10 cm · 17 GSM",
+    "f35": "60 packets per box · 40 pulls each",
+    "f36": "Kitchen Roll",
+    "f37": "250 g · 23 GSM",
+    "f38": "125 pulls per roll",
+    "f39": "How to order",
+    "f40": "Tell us what you need on WhatsApp or by email. We’ll confirm pack sizes, pricing, availability and delivery before you place an order.",
+    "f41": "Pune, Maharashtra",
+    "f42": "assets/silken-wipes-product-range-warm.jpg",
+    "f43": "Silken Wipes facial tissue packs, loose tissues and kitchen roll",
+    "f44": "assets/factory-paper.webp",
+    "f45": "Large wrapped rolls of white paper stacked in the Silken Wipes unit",
+    "f46": "assets/factory-convert.webp",
+    "f47": "An operator adjusting controls on a tissue converting machine",
+    "f48": "assets/factory-pack.webp",
+    "f49": "Silken Wipes tissue packets next to the sealing machine at the packing station",
+    "f50": "assets/factory-dispatch.webp",
+    "f51": "Wrapped bundles of Silken Wipes loaded inside a yellow delivery vehicle",
+    "f52": "assets/soft-facial-27x27-cutout.webp",
+    "f53": "Two purple Silken Wipes packs with loose soft facial tissues",
+    "f54": "assets/hard-facial-27x27-cutout.webp",
+    "f55": "Two pink Silken Wipes tissue packs with loose sheets",
+    "f56": "assets/soft-facial-27x30-cutout.webp",
+    "f57": "Purple Silken Wipes pack beside loose soft facial tissues",
+    "f58": "assets/starter-22x22-cutout.webp",
+    "f59": "Wrapped starter tissue packets beside a stack of loose sheets",
+    "f60": "assets/starter-20x20-cutout.webp",
+    "f61": "Starter tissues held in front of their wrapped cover",
+    "f62": "assets/pop-up-60-cutout.webp",
+    "f63": "Folded pop-up tissues beside a wrapped packet",
+    "f64": "assets/pop-up-40-cutout.webp",
+    "f65": "A pop-up tissue packet with folded and unfolded sheets",
+    "f66": "assets/kitchen-roll-cutout.webp",
+    "f67": "White kitchen roll beside an unrolled sheet",
+    "__products": [
+      {
+        "id": "soft-facial-27x27",
+        "category": "facial",
+        "name": "Soft Facial Tissue",
+        "spec": "27 × 27 cm · 15 GSM",
+        "pack": "",
+        "photo": "assets/soft-facial-27x27-cutout.webp",
+        "alt": "Two purple Silken Wipes packs with loose soft facial tissues",
+        "unit": "pack",
+        "variants": [
+          {
+            "key": "soft-facial-27x27-100",
+            "label": "100"
+          },
+          {
+            "key": "soft-facial-27x27-85",
+            "label": "85"
+          },
+          {
+            "key": "soft-facial-27x27-70",
+            "label": "70"
+          }
+        ]
+      },
+      {
+        "id": "hard-facial-27x27",
+        "category": "facial",
+        "name": "Hard Facial Tissue",
+        "spec": "27 × 27 cm · 17 GSM",
+        "pack": "",
+        "photo": "assets/hard-facial-27x27-cutout.webp",
+        "alt": "Two pink Silken Wipes tissue packs with loose sheets",
+        "unit": "pack",
+        "variants": [
+          {
+            "key": "hard-facial-27x27-100",
+            "label": "100"
+          },
+          {
+            "key": "hard-facial-27x27-85",
+            "label": "85"
+          },
+          {
+            "key": "hard-facial-27x27-70",
+            "label": "70"
+          }
+        ]
+      },
+      {
+        "id": "soft-facial-27x30",
+        "category": "facial",
+        "name": "Soft Facial Tissue",
+        "spec": "27 × 30 cm · 15 GSM",
+        "pack": "",
+        "photo": "assets/soft-facial-27x30-cutout.webp",
+        "alt": "Purple Silken Wipes pack beside loose soft facial tissues",
+        "unit": "pack",
+        "variants": [
+          {
+            "key": "soft-facial-27x30-100",
+            "label": "100"
+          },
+          {
+            "key": "soft-facial-27x30-85",
+            "label": "85"
+          },
+          {
+            "key": "soft-facial-27x30-70",
+            "label": "70"
+          }
+        ]
+      },
+      {
+        "id": "starter-22x22",
+        "category": "starter",
+        "name": "Starter Tissue",
+        "spec": "22 × 22 cm · 17 GSM",
+        "pack": "10 packets per cover · 50 pulls each",
+        "photo": "assets/starter-22x22-cutout.webp",
+        "alt": "Wrapped starter tissue packets beside a stack of loose sheets",
+        "unit": "cover",
+        "variants": [
+          {
+            "key": "starter-22x22",
+            "label": ""
+          }
+        ]
+      },
+      {
+        "id": "starter-20x20",
+        "category": "starter",
+        "name": "Starter Tissue",
+        "spec": "20 × 20 cm · 17 GSM",
+        "pack": "10 packets per cover · 40 pulls each",
+        "photo": "assets/starter-20x20-cutout.webp",
+        "alt": "Starter tissues held in front of their wrapped cover",
+        "unit": "cover",
+        "variants": [
+          {
+            "key": "starter-20x20",
+            "label": ""
+          }
+        ]
+      },
+      {
+        "id": "pop-up-60",
+        "category": "pop-up",
+        "name": "Pop-Up Tissue",
+        "spec": "20 × 10 cm · 17 GSM",
+        "pack": "80 packets per box · 60 pulls each",
+        "photo": "assets/pop-up-60-cutout.webp",
+        "alt": "Folded pop-up tissues beside a wrapped packet",
+        "unit": "box",
+        "variants": [
+          {
+            "key": "pop-up-60",
+            "label": ""
+          }
+        ]
+      },
+      {
+        "id": "pop-up-40",
+        "category": "pop-up",
+        "name": "Pop-Up Tissue",
+        "spec": "20 × 10 cm · 17 GSM",
+        "pack": "60 packets per box · 40 pulls each",
+        "photo": "assets/pop-up-40-cutout.webp",
+        "alt": "A pop-up tissue packet with folded and unfolded sheets",
+        "unit": "box",
+        "variants": [
+          {
+            "key": "pop-up-40",
+            "label": ""
+          }
+        ]
+      },
+      {
+        "id": "kitchen-roll",
+        "category": "kitchen",
+        "name": "Kitchen Roll",
+        "spec": "250 g · 23 GSM",
+        "pack": "125 pulls per roll",
+        "photo": "assets/kitchen-roll-cutout.webp",
+        "alt": "White kitchen roll beside an unrolled sheet",
+        "unit": "roll",
+        "variants": [
+          {
+            "key": "kitchen-roll",
+            "label": ""
+          }
+        ]
+      }
+    ]
+  },
+  "images": []
+}
