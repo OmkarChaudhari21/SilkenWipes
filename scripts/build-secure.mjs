@@ -67,7 +67,7 @@ const api = relay ? await readFile(new URL("worker/whatsapp-enquiry.mjs", root),
 template.publicAssets=Object.keys(assets).map(p=>p.slice(1));
 const args = JSON.stringify(assets) + "," + JSON.stringify(policy) + (relay ? ",handleWhatsAppEnquiry" : "");
 await mkdir(output, { recursive: true });
-const allowed = new Set(["server", "server/index.js", ".openai", ".openai/hosting.json", "drizzle", "drizzle/0000_founder_content.sql"]);
+const allowed = new Set(["server", "server/index.js", ".openai", ".openai/hosting.json", "drizzle", "drizzle/0000_founder_content.sql", "drizzle/0001_founder_approval.sql"]);
 for (const item of await readdir(output, { recursive: true })) {
   if (!allowed.has(item.replaceAll("\\", "/"))) throw Error("Use a separate empty output for the Worker build.");
 }
@@ -76,10 +76,11 @@ const manifest = JSON.parse(await readFile(new URL(".openai/hosting.json", root)
 delete manifest.static;
 await writeFile(new URL(".openai/hosting.json", output), JSON.stringify(manifest, null, 2) + "\n");
 const catalogue=(await readFile(new URL("worker/catalogue.mjs",root),"utf8")).replace(/^import[^\n]*\n/gm,"");
+const approval=(await readFile(new URL("worker/approval.mjs",root),"utf8")).replace(/^import[^\n]*\n/gm,"");
 const editor=(await readFile(new URL("worker/editor.mjs",root),"utf8")).replace(/^import[^\n]*\n/gm,"");
 const content=(await readFile(new URL("worker/content.mjs",root),"utf8")).replace(/^import[^\n]*\n/gm,"");
 const adminAssets=Object.fromEntries(await Promise.all([["html","admin/index.html"],["js","admin/editor.js"],["css","admin/editor.css"]].map(async([key,path])=>[key,await readFile(new URL(path,root),"utf8")])));
 await cp(new URL("drizzle/",root),new URL("drizzle/",output),{recursive:true});
-await writeFile(new URL("server/index.js", output), api + "\n" + handler + "\n" + content + "\n" + catalogue + "\n" + editor + "\nexport default founderEditor(createSiteWorker(" + args + ")," + JSON.stringify(adminAssets) + "," + JSON.stringify(template) + "," + JSON.stringify(policy) + ");\n");
+await writeFile(new URL("server/index.js", output), api + "\n" + handler + "\n" + content + "\n" + catalogue + "\n" + approval + "\n" + editor + "\nexport default founderEditor(createSiteWorker(" + args + ")," + JSON.stringify(adminAssets) + "," + JSON.stringify(template) + "," + JSON.stringify(policy) + ");\n");
 
 console.log("Built site with " + (relay ? "optional relay" : "draft links only") + ".");

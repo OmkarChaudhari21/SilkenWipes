@@ -1,28 +1,32 @@
-Founder editor and GitHub sync
-=============================
+Founder editor, review and GitHub sync
+=====================================
 
-The customer website is public. The separate /admin editor requires an approved ChatGPT account. FOUNDER_EDITOR_EMAILS remains a runtime secret and is checked on every editor read/write. Identity headers must come from Sites dispatch.
+The public website is open to customers without signing in. The separate /admin editor requires an account in FOUNDER_EDITOR_EMAILS. The single main admin is the account specified by FOUNDER_REVIEWER_EMAIL. Both settings are runtime secrets. Fail closed when either permission is absent. Identity headers must come from Sites dispatch.
 
-Founders can add, remove and reorder up to 50 products. Each product has a name, category, specification, pack information, image, quote unit and up to 12 variants. Product and variant identifiers stay fixed when labels change. Quote messages and category filters use the published catalogue. Website headings, descriptions and existing images are also editable.
+Editors can manage products, variants, images and website copy, then save a draft for review. Saving does not update founder_content, the public homepage or the GitHub export. All five allowed accounts may submit drafts, including the main admin. Only the main admin may approve or reject a saved draft.
 
-Publish writes a version to D1 binding DB using an optimistic version check. Earlier versions can be loaded and published again. The site reads published data directly, so catalogue saves do not require a source deployment. R2 binding BUCKET stores PNG, JPEG and WebP images up to 5 MB.
+The review queue shows author, time, status, a summary of differences from the live website, and a private preview. Approval uses the saved draft's content, not new content supplied with the approval request. Unsaved client edits must first be submitted as a new draft. A draft based on an older published version cannot be approved. Review and submit an updated draft instead.
 
-Automatic GitHub syncing
------------------------
-The workflow .github/workflows/sync-published.yml runs on GitHub every five minutes, on manual dispatch, and when its implementation changes. GitHub scheduling may be delayed. It uses the repository's short-lived GITHUB_TOKEN with contents write permission; no GitHub credential is stored in the public site.
+D1 stores immutable submissions in founder_drafts and published versions in founder_content. Approval is an atomic batch that inserts a published version and marks the corresponding draft approved. A unique draft_id prevents double publication. Repeated approval of an approved draft is idempotent. Rejecting a draft leaves the public version unchanged. Existing published rows remain live after applying the additive migration.
 
-The workflow reads /published-content.json, which exports only already-published text, products, public image references and the content revision. It excludes founder accounts and audit records. scripts/sync-published.mjs downloads referenced images from the fixed site origin, checks paths, sizes and types, and saves content/published.json plus assets/editor-UUID images. The workflow commits only those paths. It never overwrites application code or forces a Git push. Failures appear in GitHub Actions and the founder editor offers a sync status check and an Actions link.
+A previous published version can be loaded and submitted as a new draft to request a restore. The restore requires the same main-admin approval. Draft previews and uploads not referenced by the published version are available only to approved editor accounts. R2 stores PNG, JPEG and WebP images up to 5 MB.
 
-The secure build reads content/published.json when present and includes its images, so the repository can reproduce the published content. A live database version remains authoritative. The original source fields are retained for migrating prior editor versions. Preserve field mappings or migrate stored values when changing the website template.
+GitHub sync
+-----------
+The GitHub workflow reads /published-content.json every five minutes. That endpoint exports the latest approved founder_content version only. It never reads pending/rejected drafts and does not include editor emails, review notes or audit history.
 
-Build and verify
-----------------
+The workflow uses GitHub's short-lived GITHUB_TOKEN to commit content/published.json and approved uploaded images. It never overwrites application code or forces a push. Scheduling can be delayed. The editor shows the approved version's sync status and an Actions link.
+
+The secure build can restore approved content from the GitHub snapshot when a database has no published version. Live founder_content remains authoritative. Preserve field mappings or migrate stored content when changing the source template.
+
+Verification
+------------
 node scripts/build-secure.mjs
 node scripts/check-security.mjs
 node scripts/check-admin.mjs
 node scripts/check-sync.mjs
 
-Only publish via Sites so the authentication boundary remains valid. Migrations under dist/drizzle are applied by Sites before deployment. To revoke founder access, change the runtime allowlist and redeploy.
+The admin checks use an in-memory SQLite database and the actual migration files. They verify authorization, draft isolation, preview protection, owner-role demotion, sole-admin approval, stale drafts, rejection, idempotency and approved-only exports. The test database helper never runs in the production Worker.
 
-GitHub Actions must be enabled with permission to write to main. If the default branch is protected, configure the workflow's branch policy before expecting direct commits. Review scheduled-workflow availability after long periods of repository inactivity.
+Publish through Sites so trusted authentication headers are supplied by the platform. Migrations under dist/drizzle are applied before deploying. To change the main admin or revoke editor access, update the server-side settings and deploy. Never place real account emails or credentials into public assets.
 

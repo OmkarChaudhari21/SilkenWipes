@@ -353,3 +353,4 @@ body:has(.quote-drawer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+.draft-preview-banner{position:sticky;top:0;padding:1rem;background:var(--wine);color:var(--white);z-index:80;text-align:center;font-weight:700}

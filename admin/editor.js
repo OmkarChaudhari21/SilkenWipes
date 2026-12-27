@@ -1,6 +1,6 @@
 "use strict";
 const form=document.querySelector("#content-form"), container=document.querySelector("#fields"), status=document.querySelector("#status"), save=document.querySelector("#save"), group=document.querySelector("#group"), history=document.querySelector("#history");
-let values,revision,dirty=false,busy=false;
+let values,revision,dirty=false,busy=false,canApprove=false,selectedDraft=null;
 const inputs=new Map();
 const productBox=document.querySelector("#products");
 function key(){return "product-"+crypto.randomUUID()}
@@ -13,10 +13,12 @@ async function api(path,options={}) {
   if(!res.ok)throw Error(data.error||"Request failed");
   return data;
 }
-function edited(){dirty=true;save.disabled=false;document.querySelector("#save-note").textContent="You have unpublished changes."}
+function edited(){dirty=true;save.disabled=false;document.querySelector("#save-note").textContent="You have unsaved draft changes.";updateReviewActions()}
 function filtering(){for(const section of container.children)section.hidden=!!group.value&&section.dataset.group!==group.value}
-async function load(version){
-  const data=await api("/api/admin/content"+(version===undefined?"":"?revision="+version));
+async function load(version,draftId){
+  const data=await api(draftId?"/api/admin/drafts/"+draftId:"/api/admin/content"+(version===undefined?"":"?revision="+version));
+  canApprove=data.canApprove===true;selectedDraft=data.draft||null;
+  document.querySelector("#review-role").textContent=canApprove?"You are the main admin and final approver. Review a saved draft before publishing.":"You can edit and submit drafts. Only the main admin can approve publication.";
   values=data.values;revision=data.currentRevision;inputs.clear();container.replaceChildren();
   document.querySelector("#editor-identity").textContent="Signed in as "+data.email;
   group.replaceChildren(new Option("All sections",""));history.replaceChildren(new Option("Original website",0));
@@ -45,15 +47,15 @@ async function load(version){
         const file=upload.files[0];if(!file)return;
         if(file.size>5*1024*1024){message("Choose an image under 5 MB.");upload.value="";return}
         busy=true;save.disabled=true;message("Uploading image…");
-        try{const result=await api("/api/admin/image",{method:"POST",headers:{"Content-Type":file.type},body:file});input.value=result.url;values[f.key]=result.url;img.src=result.url;edited();message("Image ready. Publish to use it on the website.")}
+        try{const result=await api("/api/admin/image",{method:"POST",headers:{"Content-Type":file.type},body:file});input.value=result.url;values[f.key]=result.url;img.src=result.url;edited();message("Image ready. Save a draft and request approval to use it.")}
         catch(e){message(e.message)}finally{busy=false;save.disabled=!dirty}
       });
     }
   }
   dirty=version!==undefined;save.disabled=!dirty;history.value=version===undefined?String(data.revision):String(version);
-  document.querySelector("#save-note").textContent=dirty?"Review this earlier version, then publish to restore it.":"You are viewing the latest published version.";
-  renderProducts();syncStatus();
-  filtering();message(dirty?"Earlier version loaded for review.":"Ready to edit.");
+  document.querySelector("#save-note").textContent=dirty?"Save a draft to request restoring this version.":selectedDraft?"Viewing a saved draft. Changes are not live until approved.":"You are viewing the live published version.";
+  renderProducts();syncStatus();showReview(data);refreshDrafts().catch(()=>{});
+  filtering();message(dirty?"Earlier version loaded. Save a draft for approval.":selectedDraft?"Draft loaded for review.":"Ready to edit.");
 }
 group.addEventListener("change",filtering);
 document.querySelector("#reload").addEventListener("click",()=>{if(busy)return;if(dirty&&!confirm("Discard unpublished changes and reload?"))return;load().catch(e=>message(e.message))});
@@ -61,11 +63,11 @@ document.querySelector("#load-history").addEventListener("click",()=>{if(busy)re
 form.addEventListener("submit",async e=>{
   e.preventDefault();if(busy||!dirty)return;
   if(!form.reportValidity())return;
-  if(!confirm("Publish these changes to the public Silken Wipes website?"))return;
-  busy=true;save.disabled=true;message("Publishing…");
-  try{await api("/api/admin/content",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({revision,values})});await load();message("Published successfully. Your website is updated. GitHub will sync automatically.")}
+  if(!confirm("Save this draft for main-admin review? The live website will stay as it is until approval."))return;
+  busy=true;save.disabled=true;updateReviewActions();message("Saving draft…");
+  try{const result=await api("/api/admin/content",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({revision,values})});await load(undefined,result.draftId);message("Draft saved. It is awaiting main-admin approval. The public website has not changed.")}
   catch(e){message(e.message)}
-  finally{busy=false;save.disabled=!dirty}
+  finally{busy=false;save.disabled=!dirty;updateReviewActions()}
 });
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 load().catch(e=>message(e.message));
@@ -103,7 +105,7 @@ function renderProducts(){
     upload.addEventListener("change",async()=>{
       const file=upload.files[0];if(!file||busy)return;if(file.size>5*1024*1024){message("Choose an image under 5 MB.");return}
       busy=true;save.disabled=true;message("Uploading image…");
-      try{const result=await api("/api/admin/image",{method:"POST",headers:{"Content-Type":file.type},body:file});p.photo=result.url;image.src=result.url;edited();message("Image ready. Publish to use it.")}
+      try{const result=await api("/api/admin/image",{method:"POST",headers:{"Content-Type":file.type},body:file});p.photo=result.url;image.src=result.url;edited();message("Image ready. Save a draft for approval to use it.")}
       catch(e){message(e.message)}finally{busy=false;save.disabled=!dirty}
     });
     const heading=document.createElement("h3");heading.textContent="Pack options";card.append(heading);
@@ -124,7 +126,7 @@ function renderProducts(){
       button.addEventListener("click",()=>{if(busy)return;const list=values.__products;[list[index],list[index+offset]]=[list[index+offset],list[index]];edited();renderProducts()});controls.append(button);
     }
     const remove=document.createElement("button");remove.type="button";remove.textContent="Remove product";remove.className="button button-outline";
-    remove.addEventListener("click",()=>{if(busy||!confirm("Remove "+p.name+" from the catalogue? It will disappear after publishing."))return;values.__products.splice(index,1);edited();renderProducts()});controls.append(remove);
+    remove.addEventListener("click",()=>{if(busy||!confirm("Remove "+p.name+" in this draft? The owner must approve before it disappears from the website."))return;values.__products.splice(index,1);edited();renderProducts()});controls.append(remove);
     card.append(controls);productBox.append(card);
   }
   document.querySelector("#add-product").disabled=values.__products.length>=50;
@@ -134,3 +136,58 @@ document.querySelector("#add-product").addEventListener("click",()=>{
   const id=key();values.__products.push({id,name:"New product",category:"facial",unit:"pack",spec:"",pack:"",alt:"Product photo",photo:values.__products[0]?.photo||"assets/soft-facial-27x27-cutout.webp",variants:[{key:id,label:""}]});
   edited();renderProducts();productBox.lastElementChild.scrollIntoView({behavior:"smooth",block:"start"});
 });
+
+function updateReviewActions(){
+  const pending=selectedDraft?.state==="pending";
+  const approve=document.querySelector("#approve"),reject=document.querySelector("#reject");
+  approve.hidden=reject.hidden=!canApprove||!pending;
+  approve.disabled=busy||dirty||!pending||selectedDraft.base_revision!==revision;
+  reject.disabled=busy||!pending;
+}
+function showReview(data){
+  const box=document.querySelector("#review-summary");box.hidden=!selectedDraft;
+  const changes=document.querySelector("#review-changes");changes.replaceChildren();
+  if(selectedDraft){
+    const stale=selectedDraft.base_revision!==revision;
+    document.querySelector("#draft-details").textContent="Draft "+selectedDraft.id+" · "+selectedDraft.state+" · "+selectedDraft.editor_email+" · "+new Date(selectedDraft.saved_at).toLocaleString()+(stale?" · The live version has changed. Review and save an updated draft before approval.":"");
+    document.querySelector("#draft-preview").href="/api/admin/preview?draft="+selectedDraft.id;
+    for(const change of data.changes||[]){
+      const item=document.createElement("div");item.className="review-change";
+      const title=document.createElement("strong");title.textContent=change.label;
+      const before=document.createElement("p");before.textContent="Live — "+change.before;
+      const after=document.createElement("p");after.textContent="Draft — "+change.after;
+      item.append(title,before,after);changes.append(item);
+    }
+    if(!changes.children.length){const note=document.createElement("p");note.textContent="No differences from the live website.";changes.append(note)}
+  }
+  updateReviewActions();
+}
+async function refreshDrafts(){
+  const result=await api("/api/admin/drafts");
+  const list=document.querySelector("#draft-list");list.replaceChildren();
+  for(const draft of result.drafts){
+    const row=document.createElement("div");row.className="review-draft";
+    const info=document.createElement("p");info.textContent="Draft "+draft.id+" · "+draft.state+" · "+draft.editor_email+" · "+new Date(draft.saved_at).toLocaleString();
+    if(draft.review_note)info.textContent+=" · "+draft.review_note;
+    const open=document.createElement("button");open.type="button";open.className="button button-outline";open.textContent="Review draft";
+    open.addEventListener("click",()=>{if(busy)return;if(dirty&&!confirm("Discard unsaved changes and open this draft?"))return;load(undefined,draft.id).catch(e=>message(e.message))});
+    row.append(info,open);list.append(row);
+  }
+  if(!result.drafts.length){const note=document.createElement("p");note.textContent="No drafts submitted yet.";list.append(note)}
+}
+document.querySelector("#refresh-drafts").addEventListener("click",()=>refreshDrafts().catch(e=>message(e.message)));
+for(const action of ["approve","reject"]){
+  document.querySelector("#"+action).addEventListener("click",async()=>{
+    if(busy||!canApprove||!selectedDraft||selectedDraft.state!=="pending")return;
+    if(action==="approve"&&dirty){message("Save your revisions as a new draft before approval.");return}
+    if(!confirm(action==="approve"?"Approve this saved draft and publish it to the live website?":"Reject this draft? It will not be published."))return;
+    busy=true;save.disabled=true;updateReviewActions();
+    try{
+      const id=selectedDraft.id;
+      await api("/api/admin/drafts/"+id+"/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+      await load();
+      message(action==="approve"?"Approved and published. GitHub will sync the approved version automatically.":"Draft rejected. The public website has not changed.");
+    }catch(e){message(e.message)}
+    finally{busy=false;save.disabled=!dirty;updateReviewActions()}
+  });
+}

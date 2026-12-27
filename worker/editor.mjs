@@ -1,3 +1,4 @@
+import { approvalRoute } from "./approval.mjs";
 import { renderContent } from "./content.mjs";
 import { catalogueValues, validateCatalogue, catalogueRender } from "./catalogue.mjs";
 // Identity headers are set by Sites dispatch after authenticating the visitor.
@@ -54,9 +55,15 @@ export function founderEditor(base, adminAssets, template, policy) {
       }
       if(path.startsWith("/media/")){
         if(!/^\/media\/[a-f0-9-]{36}\.(png|jpg|webp)$/.test(path)||!["GET","HEAD"].includes(request.method))return reply("",404);
+        let published=false;
+        if(env.DB){
+          const current=await load(env);
+          published=[...Object.values(current.values),...current.values.__products.map(p=>p.photo)].includes(path);
+        }
+        if(!published&&!authorized(request,env))return reply("",404);
         const image=await env.BUCKET?.get(path.slice(1));if(!image)return reply("",404);
         const type={png:"image/png",jpg:"image/jpeg",webp:"image/webp"}[path.split(".").at(-1)];
-        return new Response(request.method==="HEAD"?null:image.body,{headers:{...policy,"Content-Type":type,"Cache-Control":"public, max-age=31536000, immutable"}});
+        return new Response(request.method==="HEAD"?null:image.body,{headers:{...policy,"Content-Type":type,"Cache-Control":published?"public, max-age=31536000, immutable":"no-store"}});
       }
       if(path==="/admin"||path==="/admin/"||path.startsWith("/api/admin/")||path.startsWith("/admin-assets/")){
         const user=authorized(request,env);
@@ -71,6 +78,8 @@ export function founderEditor(base, adminAssets, template, policy) {
         if(request.method==="GET"&&path==="/admin-assets/editor.css")return new Response(adminAssets.css,{headers:{...policy,"Cache-Control":"no-store","Content-Type":"text/css; charset=utf-8"}});
         if(!env.DB)return reply({error:"Editor storage is unavailable. No changes have been saved."},503);
         try{
+          const approval=await approvalRoute(request,env,user,{load,reply,render:renderPublished,template,valid});
+          if(approval)return approval;
           if(path==="/api/admin/sync"&&request.method==="GET"){
             const current=await load(env);
             try{
@@ -85,8 +94,9 @@ export function founderEditor(base, adminAssets, template, policy) {
             if(version!==null&&!/^\d{1,9}$/.test(version))return reply({error:"Invalid version"},400);
             const current=await load(env);
             const selected=version===null?current:await load(env,Number(version));
+            const canApprove=!!env.FOUNDER_REVIEWER_EMAIL&&user.email===env.FOUNDER_REVIEWER_EMAIL.trim().toLowerCase();
             const history=(await env.DB.prepare("SELECT revision, saved_at, editor_email FROM founder_content ORDER BY revision DESC LIMIT 20").all()).results;
-            return reply({...selected,currentRevision:current.revision,fields:template.fields.filter(f=>!template.catalogue.productFields.includes(f.key)),history,email:user.email});
+            return reply({...selected,currentRevision:current.revision,fields:template.fields.filter(f=>!template.catalogue.productFields.includes(f.key)),history,email:user.email,canApprove});
           }
           if(request.method==="POST"&&request.headers.get("Origin")!==url.origin)return denied();
           if(request.method==="POST"&&request.headers.get("Sec-Fetch-Site")==="cross-site")return denied();
@@ -99,10 +109,10 @@ export function founderEditor(base, adminAssets, template, policy) {
               if(path.startsWith("/media/")&&!await env.BUCKET?.head(path.slice(1)))return reply({error:"An uploaded image is unavailable."},400);
               if(path.startsWith("assets/")&&!template.publicAssets.includes(path))return reply({error:"An image is unavailable."},400);
             }
-            const result=await env.DB.prepare("INSERT INTO founder_content (content, editor_id, editor_email, saved_at) SELECT ?, ?, ?, ? WHERE COALESCE((SELECT MAX(revision) FROM founder_content), 0) = ?")
-              .bind(JSON.stringify(data.values),user.id,user.email,new Date().toISOString(),data.revision).run();
-            if(!result.meta.changes)return reply({error:"Another founder has saved changes. Reload the latest version before saving."},409);
-            return reply({saved:true,revision:Number(result.meta.last_row_id)});
+            const result=await env.DB.prepare("INSERT INTO founder_drafts (content, editor_id, editor_email, saved_at, base_revision) SELECT ?, ?, ?, ?, ? WHERE COALESCE((SELECT MAX(revision) FROM founder_content), 0) = ?")
+              .bind(JSON.stringify(data.values),user.id,user.email,new Date().toISOString(),data.revision,data.revision).run();
+            if(!result.meta.changes)return reply({error:"The live website has changed. Reload the latest version before submitting a draft."},409);
+            return reply({saved:true,draftId:Number(result.meta.last_row_id),revision:data.revision,published:false});
           }
           if(path==="/api/admin/image"&&request.method==="POST"){
             if(!env.BUCKET)return reply({error:"Image storage is unavailable"},503);
