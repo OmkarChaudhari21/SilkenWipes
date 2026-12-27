@@ -155,7 +155,7 @@ const quoteCounters = [...document.querySelectorAll(".quote-count")].map((counte
   link: counter.parentElement,
   label: counter.previousElementSibling.textContent,
 }));
-const enquiryEndpoint = form.dataset.enquiryApi;
+const enquiryEndpoint = form.dataset.enquiryApi === "/api/whatsapp-enquiry" ? "/api/whatsapp-enquiry" : null;
 const quoteContact = document.querySelector("#quote-contact");
 const quotePhone = form.elements.phone;
 const submitEnquiry = document.querySelector("#submit-enquiry");
@@ -180,7 +180,7 @@ const quoteSource = quoteSources.get(campaignSource) ?? "Website";
 let quoteReference;
 
 if (enquiryEndpoint && ["http:", "https:"].includes(window.location.protocol)) {
-  fetch(enquiryEndpoint, { cache: "no-store" })
+  fetch(enquiryEndpoint, { cache: "no-store", mode: "same-origin", redirect: "error", credentials: "omit" })
     .then((response) => response.ok ? response.json() : null)
     .then((configuration) => {
       if (configuration?.available !== true) return;
@@ -318,7 +318,27 @@ function addProduct(key, increment = false) {
   setQuoteQuantity(key, Math.min(maxQuoteQuantity, increment ? current + 1 : current || 1));
 }
 
+function clearDraftLinks() {
+  whatsappLink.href = whatsappDestination.href;
+  emailLink.href = emailDestination;
+  document.querySelector("#message-preview").textContent = "";
+  reviewedEnquiry = undefined;
+}
+
+// Keep the cart, but discard contact details when the visitor leaves the page.
+window.addEventListener("pagehide", () => {
+  clearDraftLinks();
+  for (const input of [form.elements.business, form.elements.location, quotePhone, form.elements.notes, form.elements.neededBy]) {
+    input.value = "";
+    input.setCustomValidity("");
+  }
+  quoteReference = undefined;
+  if (dialog.open) dialog.close();
+});
+dialog.addEventListener("close", () => { if (!dialog.open) clearDraftLinks(); });
+
 function showQuoteForm() {
+  clearDraftLinks();
   heading.textContent = supply.value === "Sample request" ? "Request a sample" : "Your quote";
   form.hidden = false;
   review.hidden = true;
@@ -401,6 +421,10 @@ async function sendEnquiry(enquiry) {
   try {
     const response = await fetch(enquiryEndpoint, {
       method: "POST",
+      mode: "same-origin",
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(enquiry),
       signal: AbortSignal.timeout(15000),
@@ -412,6 +436,7 @@ async function sendEnquiry(enquiry) {
     }
 
     quoteReference = undefined;
+    clearDraftLinks();
     form.hidden = true;
     review.hidden = true;
     feedback.hidden = true;

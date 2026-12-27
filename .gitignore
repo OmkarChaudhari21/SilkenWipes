@@ -1,5 +1,10 @@
 dist/
 .scratch/
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
 node_modules/
 .wrangler/
 .env

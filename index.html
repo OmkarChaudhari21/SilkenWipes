@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffeddf">
   <meta name="description" content="Explore Silken Wipes facial tissues, starter tissues, pop-up tissues and kitchen rolls. Request samples or a bulk quote by WhatsApp or email.">
@@ -314,7 +316,7 @@
         <h2 id="quote-title">Your quote</h2>
         <button class="close-button" type="button" id="close-quote" aria-label="Close enquiry">&times;</button>
       </div>
-      <form id="quote-form">
+      <form id="quote-form" method="dialog">
         <div class="drawer-products">
           <h3 id="selected-products-heading">Selected products</h3>
           <p class="field-help" id="empty-quote">Add a product or tell us what you need below.</p>

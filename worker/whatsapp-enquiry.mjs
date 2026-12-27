@@ -31,11 +31,13 @@ const day = 24 * 60 * minute;
 const maxBodyBytes = 4096;
 
 function response(body, status = 200) {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+  return Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
 function configured(env) {
-  return Boolean(env.DB && env.WHATSAPP_ACCESS_TOKEN &&
+  if (typeof env.WHATSAPP_SITE_ORIGIN !== "string" || !URL.canParse(env.WHATSAPP_SITE_ORIGIN)) return false;
+  const site = new URL(env.WHATSAPP_SITE_ORIGIN);
+  return Boolean(site.protocol === "https:" && site.origin === env.WHATSAPP_SITE_ORIGIN && env.DB && env.WHATSAPP_ACCESS_TOKEN &&
     /^v\d+\.\d+$/.test(env.WHATSAPP_GRAPH_VERSION) &&
     /^\d+$/.test(env.WHATSAPP_PHONE_NUMBER_ID) &&
     /^[1-9]\d{9,14}$/.test(env.WHATSAPP_RECIPIENT) &&
@@ -44,13 +46,18 @@ function configured(env) {
 }
 
 function cleanText(value, maxLength) {
-  return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, maxLength) : "";
+  if (value == null) return "";
+  if (typeof value !== "string" || value.length > maxLength ||
+      /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value)) {
+    throw new Error("Invalid field");
+  }
+  return value.replace(/\s+/g, " ").trim();
 }
 
 async function readEnquiry(request) {
   const reader = request.body?.getReader();
   if (!reader) throw new Error("Missing enquiry");
-  const decoder = new TextDecoder();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
   let bytes = 0;
   let body = "";
   for (;;) {
@@ -91,7 +98,10 @@ function validateEnquiry(input) {
   });
   const neededBy = cleanText(input.neededBy, 10);
   const notes = cleanText(input.notes, 350);
+  if (neededBy && (!/^\d{4}-\d{2}-\d{2}$/.test(neededBy) ||
+      !Number.isFinite(Date.parse(neededBy)) || new Date(neededBy).toISOString().slice(0, 10) !== neededBy)) return null;
   const businessType = businessTypes.get(input.businessType);
+  if (input.businessType && !businessType) return null;
   const callback = /^\d{10}$/.test(phone) ? `+91${phone}` : `+${phone.replace(/^\+/, "")}`;
   return {
     reference,
@@ -152,6 +162,7 @@ async function sendTemplate(env, templateValues) {
         components: [{ type: "body", parameters: templateValues.map((text) => ({ type: "text", text })) }],
       },
     }),
+    redirect: "error",
     signal: AbortSignal.timeout(9000),
   });
 }
@@ -161,7 +172,7 @@ export async function handleWhatsAppEnquiry(request, env) {
   if (request.method === "GET") return response({ available });
   if (request.method !== "POST") return response({ status: "method_not_allowed" }, 405);
   if (!available) return response({ status: "not_sent" }, 503);
-  if (request.headers.get("Origin") !== env.WHATSAPP_SITE_ORIGIN) return response({ status: "not_sent" }, 403);
+  if (new URL(request.url).origin !== env.WHATSAPP_SITE_ORIGIN || request.headers.get("Origin") !== env.WHATSAPP_SITE_ORIGIN) return response({ status: "not_sent" }, 403);
   if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
     return response({ status: "not_sent" }, 415);
   }

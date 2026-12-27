@@ -3,7 +3,7 @@ import { relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const source = new URL("../", import.meta.url);
-const output = new URL("dist/", source);
+const output = new URL(process.argv.includes("--stage") ? ".scratch/static/" : "dist/", source);
 let html = await readFile(new URL("index.html", source), "utf8");
 const whatsappNumber = process.env.SILKEN_WIPES_WHATSAPP_NUMBER?.trim();
 const enquiryEmail = process.env.SILKEN_WIPES_ENQUIRY_EMAIL?.trim();
@@ -21,7 +21,9 @@ if (enquiryEmail) {
   html = html.replaceAll('href="mailto:"', `href="mailto:${enquiryEmail}"`);
 }
 
-const published = new Set(["index.html", "_headers"]);
+export const published = new Set(["index.html", "_headers",
+  "assets/dm-sans.woff2", "assets/playfair.woff2", "assets/playfair-italic.woff2", "assets/dmsans-OFL.txt", "assets/playfairdisplay-OFL.txt"]);
+if (!(await lstat(new URL("assets/", source))).isDirectory()) throw new Error("Expected an asset directory.");
 for (const [, target] of html.matchAll(/\b(?:src|href|poster)="([^"]+)"/g)) {
   if (target.startsWith("#") || /^(?:https:\/\/|mailto:)/.test(target)) continue;
   if (!/^(?:[\w-]+\.(?:js|css)|assets\/[\w.-]+)$/.test(target)) {
@@ -58,4 +60,4 @@ for (const name of published) {
   if (name !== "index.html") await copyFile(new URL(name, source), new URL(name, output));
 }
 
-console.log(`Built ${published.size} public files in dist/.`);
+console.log(`Built ${published.size} public files.`);
